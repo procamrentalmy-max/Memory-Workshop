@@ -77,9 +77,8 @@ export default function SopPage() {
           </ul>
           <Say>
             You can choose 1 activity for {formatRM(one.price)}, with {one.minutes} minutes in the studio, or 2 activities for{" "}
-            {formatRM(two.price)} with an hour. We have photobooth collage designing, photo sticker collages, lenticular shifting badges,
-            NFC keychains or magnets, and scrapbook making. Our most popular pairs are NFC making with the photobooth, NFC making with a
-            shifting badge, and a shifting badge with a photo sticker collage.
+            {formatRM(two.price)} with an hour. We have photobooth collage designing, photo sticker collages, NFC keychains or
+            magnets, and scrapbook making. Our most popular pair is NFC making with the photobooth.
           </Say>
           <Say>
             With scrapbook making, you get studio access, so you can use our stationery and free-flow papers. You choose 2 scrapbook
@@ -91,10 +90,6 @@ export default function SopPage() {
             {formatRM(extra)} per 30 minutes, or {formatRM(withJewellery)} with jewellery making.
           </Say>
           <p>Note which activities they choose (a booking shows the ones they ticked, e.g. {short("nfc")} and {short("photobooth")}).</p>
-          <p>
-            <strong>Shifting badges:</strong> make the lenticular strips on the <Link href="/lenticular" className="underline">lenticular page</Link>{" "}
-            (14.8 × 5 cm, four on an A5 sheet). Print at actual size, borderless.
-          </p>
         </Section>
 
         <Section n={3} title="When their time is up (no grace period)">

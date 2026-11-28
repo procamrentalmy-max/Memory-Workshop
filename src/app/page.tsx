@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ACTIVITIES, DRINKS, EXTRA_TIME_RULE, FAQS, NFC_PRICES, PACKAGES, PRICING, formatRM } from "@/lib/data";
 
 const STEPS = [
-  { n: "01", title: "Choose your activities", text: "1 activity with 45 minutes, or 2 with an hour: photobooth, stickers, shifting badges, NFC or scrapbooking." },
+  { n: "01", title: "Choose your activities", text: "1 activity with 45 minutes, or 2 with an hour: photobooth, stickers, NFC or scrapbooking." },
   { n: "02", title: "Choose your time", text: "Choose the day and time you'd like to come in." },
   { n: "03", title: "Choose your drink", text: "Add a coffee to your visit for less, ready for when you arrive." },
   { n: "04", title: "Excited to see you!", text: "Bring your favourite people. We'll have everything ready." },
@@ -33,7 +33,7 @@ export default function Home() {
           </h1>
           <p className="mt-5 max-w-lg text-lg text-ink-soft">
             Bring your photos, tickets and souvenirs and make something yourself: photobooth strips, photo sticker collages,
-            shifting badges, NFC keychains that play your video, and scrapbooks. Activities from {formatRM(cheapestPackage)}.
+            NFC keychains that play your video, and scrapbooks. Activities from {formatRM(cheapestPackage)}.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/book" className="btn btn-primary">Book a Session</Link>

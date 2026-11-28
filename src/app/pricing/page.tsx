@@ -7,7 +7,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Activities from RM17 with 45 minutes in the studio, or 2 for RM32 with 1 hour: photobooth, photo sticker collage, lenticular shifting badges, NFC keychains and magnets, and scrapbook making.",
+  description: "Activities from RM17 with 45 minutes in the studio, or 2 for RM32 with 1 hour: photobooth, photo sticker collage, NFC keychains and magnets, and scrapbook making.",
 };
 
 const TAPES = ["#c4553a", "#e0a93b", "#7d9a7e", "#3d5a80", "#5e3c2b"];
@@ -45,7 +45,7 @@ export default function PricingPage() {
       </div>
 
       <h2 className="mt-12 font-display text-3xl font-semibold">Activities</h2>
-      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2">
         {ACTIVITIES.map((a) => (
           <li key={a.id} className="rounded-2xl bg-card p-6 shadow-sm">
             <h3 className="font-display text-xl font-semibold">{a.name}</h3>

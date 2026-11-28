@@ -42,19 +42,18 @@ export const PACKAGES: Package[] = [
   { id: "one", name: "1 activity", price: 17, minutes: 45, activities: 1, sheets: 0, includes: ["Choose 1 activity", "45 minutes for your activity"] },
   {
     id: "two", name: "2 activities", price: 32, minutes: 60, activities: 2, sheets: 0, includes: ["Choose 2 activities", "1 hour for your activities"],
-    note: "Popular: NFC making + photobooth · NFC making + shifting badge · shifting badge + photo sticker collage",
+    note: "Popular: NFC making + photobooth",
   },
 ];
 export const PACKAGE_IDS = PACKAGES.map((p) => p.id);
 export const packageById = (id: string) => PACKAGES.find((p) => p.id === id);
 
-export type ActivityId = "photobooth" | "sticker" | "lenticular" | "nfc" | "scrapbook";
+export type ActivityId = "photobooth" | "sticker" | "nfc" | "scrapbook";
 export type Activity = { id: ActivityId; name: string; short: string; includes: string[] };
 /** The activities customers choose from. */
 export const ACTIVITIES: Activity[] = [
   { id: "photobooth", name: "Photobooth collage designing", short: "Photobooth", includes: ["A photobooth session", "4 photo strips to design"] },
   { id: "sticker", name: "Photo sticker collage making", short: "Photo sticker collage", includes: ["An A5 photo sticker collage"] },
-  { id: "lenticular", name: "Lenticular shifting badge making", short: "Shifting badge", includes: ["1 badge that changes picture as you tilt it"] },
   {
     id: "nfc", name: "NFC keychain or magnet making", short: "NFC making",
     includes: ["1 keychain or magnet with an NFC tag", "Tap it with any phone to play your video or music", "2 months of free storage (up to 10 NFC)"],
@@ -198,7 +197,7 @@ export const SEED_COUPON = "Every drink at the regular price comes with a seed p
 export const FAQS = [
   {
     q: "How does it work?",
-    a: "Choose an activity: RM17 with 45 minutes in the studio, or 2 activities for RM32 with 1 hour. The activities are photobooth collage designing, photo sticker collage making, lenticular shifting badge making, NFC keychain or magnet making, and scrapbook making. Popular pairs: NFC making + photobooth, NFC making + shifting badge, and shifting badge + photo sticker collage.",
+    a: "Choose an activity: RM17 with 45 minutes in the studio, or 2 activities for RM32 with 1 hour. The activities are photobooth collage designing, photo sticker collage making, NFC keychain or magnet making, and scrapbook making. A popular pair is NFC making + photobooth.",
   },
   {
     q: "Can I use the stationery and papers?",
