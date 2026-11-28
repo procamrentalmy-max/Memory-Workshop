@@ -86,6 +86,10 @@ export default function SopPage() {
             30 minutes in the studio.
           </Say>
           <p>Note which activities they choose (a booking shows the ones they ticked, e.g. {short("nfc")} and {short("photobooth")}).</p>
+          <p>
+            <strong>Shifting badges:</strong> make the lenticular strips on the <Link href="/lenticular" className="underline">lenticular page</Link>{" "}
+            (14.8 × 5 cm, four on an A5 sheet). Print at actual size, borderless.
+          </p>
         </Section>
 
         <Section n={3} title="When their time is up (no grace period)">
