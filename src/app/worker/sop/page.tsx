@@ -82,8 +82,13 @@ export default function SopPage() {
             shifting badge, and a shifting badge with a photo sticker collage.
           </Say>
           <Say>
-            With scrapbook making, you choose 2 scrapbook mechanics, and you get 1 A5 photo print and a free accordion booklet. Like every
-            activity, it&apos;s 45 minutes in the studio; more time is {formatRM(extra)} per 30 minutes.
+            With scrapbook making, you get studio access, so you can use our stationery and free-flow papers. You choose 2 scrapbook
+            mechanics, and you get 1 A5 photo print and a free accordion booklet.
+          </Say>
+          <p>The other activities don&apos;t include studio access (stationery and papers). Offer studio time:</p>
+          <Say>
+            Your activity takes {one.minutes} minutes. If you&apos;d like to use our stationery and papers too, studio time is{" "}
+            {formatRM(extra)} per 30 minutes, or {formatRM(withJewellery)} with jewellery making.
           </Say>
           <p>Note which activities they choose (a booking shows the ones they ticked, e.g. {short("nfc")} and {short("photobooth")}).</p>
           <p>
@@ -99,8 +104,13 @@ export default function SopPage() {
             front desk.
           </Say>
           <Say>
-            You can extend with scrapbook making, with unlimited use of our materials: {formatRM(extra)} for 30 minutes, or{" "}
-            {formatRM(withJewellery)} with the jewellery sets.
+            You can add studio time, with our stationery and free-flow papers: {formatRM(extra)} for 30 minutes, or{" "}
+            {formatRM(withJewellery)} with jewellery making.
+          </Say>
+          <p>Papers during studio time:</p>
+          <Say>
+            Papers are free-flow, including the colourful card papers. The premium papers are {sen(PRICING.premiumPaper[0])} to{" "}
+            {formatRM(PRICING.premiumPaper[1])} per A4 sheet.
           </Say>
         </Section>
 
@@ -170,8 +180,8 @@ export default function SopPage() {
 
         <Section n={9} title="When they leave">
           <ol className="list-decimal space-y-1 pl-5">
-            <li>Check their time: add any extensions ({formatRM(extra)} per 30 minutes, {formatRM(withJewellery)} with jewellery sets).</li>
-            <li>Add extra activities, NFC tags, storage plans, bracelets, prints and café items to the bill.</li>
+            <li>Check their time: add any studio time ({formatRM(extra)} per 30 minutes, {formatRM(withJewellery)} with jewellery making).</li>
+            <li>Add extra activities, NFC tags, storage plans, premium papers, bracelets, prints and café items to the bill.</li>
             <li>After they pay, press <strong>Bill settled</strong> on the worker page: their photos are deleted straight away.</li>
           </ol>
           <Say>Thank you for coming! Your NFC videos are on your page whenever you want to watch them. See you again soon.</Say>

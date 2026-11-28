@@ -64,14 +64,14 @@ export default function ShopPage() {
 
       {/* Scrapbook making materials (extra studio time) + what's free */}
       <section className="relative mt-10 overflow-hidden rounded-2xl bg-sage/15 p-7 ring-1 ring-sage/40 sm:p-9">
-        <p className="font-hand text-2xl text-[#3f5e41]">scrapbook making</p>
-        <h2 className="mt-1 font-display text-3xl font-semibold">Unlimited materials</h2>
+        <p className="font-hand text-2xl text-[#3f5e41]">studio time</p>
+        <h2 className="mt-1 font-display text-3xl font-semibold">Stationery &amp; free-flow papers</h2>
         <p className="mt-2 max-w-2xl text-ink-soft">
-          Extend your visit with scrapbook making: {formatRM(PRICING.extraHalfHour)} per 30 minutes, with unlimited use of everything
-          below ({formatRM(PRICING.extraHalfHour + PRICING.jewelleryAccess)} with jewellery sets). Free-flow water and a pastry tasting
-          every hour come free with every visit.
+          Studio time is {formatRM(PRICING.extraHalfHour)} per 30 minutes ({formatRM(PRICING.extraHalfHour + PRICING.jewelleryAccess)} with
+          jewellery making), with everything below; it comes with scrapbook making. Papers are free-flow, including colourful card
+          papers; premium papers are RM0.50–1.00 per A4 sheet. Free-flow water and a pastry tasting every hour come free with every visit.
         </p>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {FREE_SUPPLIES.map((g) => (
             <div key={g.group}>
               <h3 className="font-display text-xl font-semibold">{g.group}</h3>

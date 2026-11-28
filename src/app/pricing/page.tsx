@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ACTIVITIES, BADGES, BRACELETS, DRINKS, EXTRA_TIME_RULE, FREE_PERKS, NFC_PRICES, NFC_RULE, NFC_STORAGE, PACKAGES, PASTRIES, PRICING,
+  ACTIVITIES, BADGES, BRACELETS, DRINKS, EXTRA_TIME_RULE, FREE_PERKS, PAPER_RULE, NFC_PRICES, NFC_RULE, NFC_STORAGE, PACKAGES, PASTRIES, PRICING,
   SEED_COUPON, SHOP, formatRM, priceLabel,
 } from "@/lib/data";
 
@@ -18,7 +18,7 @@ export default function PricingPage() {
       <p className="font-hand text-2xl text-accent">simple &amp; affordable</p>
       <h1 className="font-display text-4xl font-semibold sm:text-5xl">Pricing</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
-        Choose 1 activity with 45 minutes in the studio, or 2 activities with 1 hour. {FREE_PERKS}
+        Choose 1 activity (45 minutes) or 2 activities (1 hour). Studio time with stationery and papers is extra, except with scrapbook making. {FREE_PERKS}
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -37,10 +37,10 @@ export default function PricingPage() {
           </section>
         ))}
         <section className="relative flex flex-col rounded-2xl bg-paper-2 p-7">
-          <h2 className="font-display text-2xl font-semibold">Extra time</h2>
+          <h2 className="font-display text-2xl font-semibold">Studio time</h2>
           <p className="mt-3 font-display text-4xl font-semibold">{formatRM(PRICING.extraHalfHour)}</p>
-          <p className="text-sm text-ink-soft">per 30 minutes · {formatRM(PRICING.extraHalfHour + PRICING.jewelleryAccess)} with jewellery sets</p>
-          <p className="mt-4 text-sm">{EXTRA_TIME_RULE}</p>
+          <p className="text-sm text-ink-soft">per 30 minutes · {formatRM(PRICING.extraHalfHour + PRICING.jewelleryAccess)} with jewellery making</p>
+          <p className="mt-4 text-sm">{EXTRA_TIME_RULE} {PAPER_RULE}</p>
         </section>
       </div>
 
@@ -113,7 +113,7 @@ export default function PricingPage() {
             </ul>
             <p className="mt-3 text-xs text-ink-soft">
               Photo sheets you design on our <Link href="/collage" className="underline">Photo Collage page</Link> print as A4
-              photo prints. Receipt photo prints need no booking: just walk in.
+              photo prints. Receipt photo prints need no booking: just walk in. Premium papers are for use during studio time.
             </p>
           </section>
         ))}

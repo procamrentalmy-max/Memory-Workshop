@@ -72,7 +72,7 @@ export function OrderSummary({ order, children }: { order: Order; children?: Rea
           <dd className="font-display text-2xl font-semibold">{formatRM(t.total)}</dd>
         </div>
       </dl>
-      <p className="mt-2 text-xs text-ink-soft">{EXTRA_TIME_RULE} Extra time, extra NFC tags and NFC storage are paid at the studio.</p>
+      <p className="mt-2 text-xs text-ink-soft">{EXTRA_TIME_RULE} Studio time, extra NFC tags and NFC storage are paid at the studio.</p>
       {children}
     </div>
   );

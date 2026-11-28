@@ -45,7 +45,7 @@ export default function Home() {
               <dd className="font-display text-2xl font-semibold">{formatRM(cheapestPackage)}<span className="text-base font-normal text-ink-soft"> /person</span></dd>
             </div>
             <div>
-              <dt className="text-sm text-ink-soft">Extra 30 minutes</dt>
+              <dt className="text-sm text-ink-soft">Studio time, 30 minutes</dt>
               <dd className="font-display text-2xl font-semibold">{formatRM(PRICING.extraHalfHour)}</dd>
             </div>
             <div>
@@ -168,14 +168,14 @@ export default function Home() {
             <p className="font-hand text-2xl text-mustard">while you create…</p>
             <h2 className="mt-1 font-display text-3xl font-semibold">Shop &amp; café</h2>
             <p className="mt-3 text-paper/80">
-              Free-flow water and a pastry tasting every hour come with every visit. Want more time? Scrapbook making gives you
-              unlimited materials for {formatRM(PRICING.extraHalfHour)} per 30 minutes. Add a coffee to your visit from{" "}
+              Free-flow water and a pastry tasting every hour come with every visit. Studio time with stationery and free-flow
+              papers is {formatRM(PRICING.extraHalfHour)} per 30 minutes. Add a coffee to your visit from{" "}
               {formatRM(cheapestDrink)}, try a pastry, and take home a bracelet or two.
             </p>
             <Link href="/shop" className="btn mt-6 bg-paper text-ink hover:bg-white">Visit the shop &amp; café</Link>
           </div>
           <ul className="grid grid-cols-2 gap-3 text-sm">
-            {([["Water", true], ["Pastry tasting", true], ["Unlimited materials", false], ["Coffee & matcha", false], ["NFC keychains", false], ["Bracelets & necklaces", false]] as const).map(([x, free]) => (
+            {([["Water", true], ["Pastry tasting", true], ["Studio time & papers", false], ["Coffee & matcha", false], ["NFC keychains", false], ["Bracelets & necklaces", false]] as const).map(([x, free]) => (
               <li key={x} className={`flex items-center justify-between gap-2 rounded-lg border px-4 py-3 ${free ? "border-mustard/60" : "border-paper/20"}`}>
                 {x}
                 {free && <span className="rounded-full bg-mustard px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink">Free</span>}

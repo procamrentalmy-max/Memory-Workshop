@@ -10,8 +10,9 @@ export const STUDIO = {
 };
 
 export const PRICING = {
-  extraHalfHour: 8, // RM per extra 30 minutes (scrapbook making, unlimited materials)
-  jewelleryAccess: 3, // RM on top of each extra 30 minutes for jewellery set access
+  extraHalfHour: 7, // RM per 30 minutes of studio time (stationery and free-flow papers)
+  jewelleryAccess: 4, // RM on top of each 30 minutes of studio time for jewellery making (RM11 in total)
+  premiumPaper: [0.5, 1] as const, // RM per A4 sheet of premium paper during studio time
   graceMinutes: 0, // no grace period: staff let customers know when their time is up
   receiptPhoto: 3, // RM, a walk-in receipt photo print
   photoSheet: 2.8, // RM per extra A4 photo sheet (an A4 photo print), beyond those in the packages
@@ -38,9 +39,9 @@ export type Package = {
 
 /** Option B: one choice per person, 1 activity (45 minutes) or 2 activities (1 hour). */
 export const PACKAGES: Package[] = [
-  { id: "one", name: "1 activity", price: 17, minutes: 45, activities: 1, sheets: 0, includes: ["Choose 1 activity", "45 minutes in the studio"] },
+  { id: "one", name: "1 activity", price: 17, minutes: 45, activities: 1, sheets: 0, includes: ["Choose 1 activity", "45 minutes for your activity"] },
   {
-    id: "two", name: "2 activities", price: 32, minutes: 60, activities: 2, sheets: 0, includes: ["Choose 2 activities", "1 hour in the studio"],
+    id: "two", name: "2 activities", price: 32, minutes: 60, activities: 2, sheets: 0, includes: ["Choose 2 activities", "1 hour for your activities"],
     note: "Popular: NFC making + photobooth · NFC making + shifting badge · shifting badge + photo sticker collage",
   },
 ];
@@ -60,7 +61,7 @@ export const ACTIVITIES: Activity[] = [
   },
   {
     id: "scrapbook", name: "Scrapbook making", short: "Scrapbook making",
-    includes: ["Choose 2 scrapbook mechanics", "1 A5 photo print", "A free accordion booklet"],
+    includes: ["Studio access: stationery and free-flow papers", "Choose 2 scrapbook mechanics", "1 A5 photo print", "A free accordion booklet"],
   },
 ];
 export const ACTIVITY_IDS = ACTIVITIES.map((a) => a.id);
@@ -70,7 +71,9 @@ export const activityById = (id: string) => ACTIVITIES.find((a) => a.id === id);
 export const SESSION_HOURS = 1;
 
 /** Extra time, in plain words. */
-export const EXTRA_TIME_RULE = `Need more time? Extend with scrapbook making, with unlimited materials: RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery set access). There's no grace period, so we'll let you know when your time is up.`;
+export const EXTRA_TIME_RULE = `Studio access (stationery and free-flow papers) comes with scrapbook making. For any other activity, or for more time, studio time is RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery making). There's no grace period, so we'll let you know when your time is up.`;
+/** Papers during studio time. */
+export const PAPER_RULE = `Papers are free-flow during studio time, including colourful card papers. Premium papers are RM${PRICING.premiumPaper[0].toFixed(2)}–${PRICING.premiumPaper[1].toFixed(2)} per A4 sheet.`;
 
 /** Seating capacity. Set once the studio layout is known; null = no limit enforced yet. */
 export const SEATING: { seats: number | null } = { seats: null };
@@ -125,10 +128,11 @@ export const NFC_STORAGE: StoragePlan[] = [
 ];
 export const NFC_STORAGE_RULE = "NFC making includes 2 months of free storage for up to 10 NFC. After that, keep your videos and music playing for RM1.50 a month, RM12 a year, RM30 for 3 years (up to 20 NFC) or RM50 for 10 years (up to 30 NFC).";
 
-/** Materials for scrapbook making (extra studio time): unlimited use. */
+/** What studio time gives you (stationery and papers). */
 export const FREE_SUPPLIES: { group: string; items: string[] }[] = [
   { group: "Cutters & tapes", items: ["Shaped cutters and corner punches", "Washi and decorative tapes", "Stamps and gel pens", "Themed sticker sheets"] },
-  { group: "Ribbons & accessories", items: ["Ribbons in every colour", "Embellishments and accessories", "Decorative papers", "Glue, scissors and the basics"] },
+  { group: "Ribbons & accessories", items: ["Ribbons in every colour", "Embellishments and accessories", "Glue, scissors and the basics"] },
+  { group: "Papers", items: ["Free-flow papers", "Colourful card papers", "Premium papers RM0.50–1.00 per A4 sheet"] },
 ];
 
 /** Free in every visit (shown as perks). */
@@ -152,7 +156,7 @@ export const NFC_RULE = "NFC tags are priced by what they play, on top of the ba
 /** Things to buy at the studio. */
 export const SHOP: { group: string; blurb: string; items: Product[] }[] = [
   {
-    group: "Prints & scrapbooks",
+    group: "Prints, papers & scrapbooks",
     blurb: "Print more memories, and keep them somewhere special.",
     items: [
       { name: "A5 photo print", price: PRICING.a5Print },
@@ -160,6 +164,7 @@ export const SHOP: { group: string; blurb: string; items: Product[] }[] = [
       { name: "A4 colour print (plain paper)", price: PRICING.a4Colour },
       { name: "A4 black & white print (plain paper)", price: PRICING.a4Mono },
       { name: "Receipt photo print (walk in, no booking)", price: PRICING.receiptPhoto },
+      { name: "Premium paper (per A4 sheet)", price: PRICING.premiumPaper[0], maxPrice: PRICING.premiumPaper[1] },
       { name: "15-page scrapbook", price: 15 },
       { name: "30-page scrapbook", price: 20 },
       { name: "2 extra scrapbook pages", price: 1 },
@@ -196,8 +201,8 @@ export const FAQS = [
     a: "Choose an activity: RM17 with 45 minutes in the studio, or 2 activities for RM32 with 1 hour. The activities are photobooth collage designing, photo sticker collage making, lenticular shifting badge making, NFC keychain or magnet making, and scrapbook making. Popular pairs: NFC making + photobooth, NFC making + shifting badge, and shifting badge + photo sticker collage.",
   },
   {
-    q: "What if I need more time?",
-    a: `There's no grace period: when your time is up, we'll let you know. You can extend at the front desk with scrapbook making, with unlimited use of materials, for RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery set access), or add another activity.`,
+    q: "Can I use the stationery and papers?",
+    a: `Scrapbook making includes studio access: stationery and free-flow papers. For other activities, or for more time, add studio time: RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery making). Papers are free-flow, including colourful card papers; premium papers are RM0.50–1.00 per A4 sheet. There's no grace period: we'll let you know when your time is up.`,
   },
   {
     q: "Do I need to be good at art or crafts?",

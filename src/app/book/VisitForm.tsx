@@ -68,7 +68,7 @@ function VisitFormInner({ order }: { order: Order }) {
         <p className="font-hand text-2xl text-accent">step two</p>
         <h1 className="font-display text-4xl font-semibold sm:text-5xl">When would you like to come in?</h1>
         <p className="mt-3 max-w-xl text-ink-soft">
-          Just pick your arrival time. Packages include 1 hour (Basic – 30 minutes: 30 minutes). {EXTRA_TIME_RULE}
+          Just pick your arrival time. 1 activity takes 45 minutes and 2 activities 1 hour. {EXTRA_TIME_RULE}
         </p>
 
         {/* People come from the packages chosen in step one */}
