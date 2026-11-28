@@ -82,8 +82,8 @@ export default function SopPage() {
             shifting badge, and a shifting badge with a photo sticker collage.
           </Say>
           <Say>
-            With scrapbook making, you choose 2 scrapbook mechanics, and you get 1 A5 photo print, a free accordion booklet and an extra
-            30 minutes in the studio.
+            With scrapbook making, you choose 2 scrapbook mechanics, and you get 1 A5 photo print and a free accordion booklet. Like every
+            activity, it&apos;s 45 minutes in the studio; more time is {formatRM(extra)} per 30 minutes.
           </Say>
           <p>Note which activities they choose (a booking shows the ones they ticked, e.g. {short("nfc")} and {short("photobooth")}).</p>
           <p>

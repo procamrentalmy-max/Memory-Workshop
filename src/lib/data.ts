@@ -60,7 +60,7 @@ export const ACTIVITIES: Activity[] = [
   },
   {
     id: "scrapbook", name: "Scrapbook making", short: "Scrapbook making",
-    includes: ["Choose 2 scrapbook mechanics", "1 A5 photo print", "A free accordion booklet", "An extra 30 minutes in the studio"],
+    includes: ["Choose 2 scrapbook mechanics", "1 A5 photo print", "A free accordion booklet"],
   },
 ];
 export const ACTIVITY_IDS = ACTIVITIES.map((a) => a.id);
