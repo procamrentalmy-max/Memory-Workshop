@@ -11,13 +11,13 @@ export function orderPackages(order: Pick<Order, "packages">) {
   });
 }
 
-/** One studio-time package per person (add-ons such as the Memory Badge workshop don't count). */
+/** One package per person (1 or 2 activities). */
 export const peopleCount = (order: Pick<Order, "packages">) =>
   orderPackages(order).reduce((n, [p, q]) => n + (p.addOn ? 0 : q), 0);
 
 export const packagesTotal = (order: Pick<Order, "packages">) => orderPackages(order).reduce((sum, [p, q]) => sum + p.price * q, 0);
 
-/** A4 photo sheets included in the packages (Memory Maker 1, Complete Memory 2). */
+/** A4 photo sheets included in the packages (none in Option B). */
 export const includedSheets = (order: Pick<Order, "packages">) => orderPackages(order).reduce((n, [p, q]) => n + p.sheets * q, 0);
 
 /** Photos on a photo page (one A4 sheet). */
@@ -28,7 +28,7 @@ export function photoCount(p: OrderPage) {
 /** Photo sheets beyond those in the packages are an A4 photo print each. */
 export const extraSheetsPrice = (sheets: number, included: number) => Math.max(0, sheets - included) * PRICING.photoSheet;
 
-/** Drinks pre-ordered with a booking are at the workshop price. */
+/** Drinks pre-ordered with a booking are at the price with a visit. */
 export const drinkPrice = (name: string) => DRINKS.find((d) => d.name === name)?.sessionPrice ?? 0;
 
 export function orderTotals(order: Order) {

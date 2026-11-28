@@ -28,6 +28,7 @@ export type OrderPage =
 
 export type Order = {
   packages?: Record<string, number>; // package id -> how many people take it
+  activities?: string[]; // activity ids the group would like, so staff can get them ready
   visit: { date: string; time: string; people: number } | null;
   pages: OrderPage[];
   drinks: Record<string, number>; // drink name -> quantity

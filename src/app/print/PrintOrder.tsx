@@ -111,7 +111,7 @@ export function PrintOrder() {
         </div>
         <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
           <span className="text-sm text-ink-soft">
-            Sheets in your package (Memory Maker 1, Complete Memory 2) are included. Extra sheets {formatRM(PRICING.photoSheet)} each, paid at the counter.
+            Each sheet is an A4 photo print, {formatRM(PRICING.photoSheet)}, paid at the counter.
           </span>
           <span className="shrink-0 font-display text-2xl font-semibold">{pages.length} sheet{pages.length === 1 ? "" : "s"} · {photos} photo{photos === 1 ? "" : "s"}</span>
         </div>

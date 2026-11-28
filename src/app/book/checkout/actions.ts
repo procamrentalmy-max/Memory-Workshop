@@ -1,7 +1,7 @@
 "use server";
 
 import { getSession } from "@/lib/accounts";
-import { ARRIVAL_TIMES, DRINKS, PACKAGE_IDS } from "@/lib/data";
+import { ACTIVITY_IDS, ARRIVAL_TIMES, DRINKS, PACKAGE_IDS } from "@/lib/data";
 import { orderTotals, peopleCount } from "@/lib/pricing";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
 import { addBooking, missingPhotos } from "@/lib/store";
@@ -37,7 +37,7 @@ async function sanitiseOrder(raw: unknown): Promise<Order | string> {
     if (n > 0 && PACKAGE_IDS.includes(id as never)) packages[id] = n;
   }
   const people = peopleCount({ packages });
-  if (people < 1) return "Please choose a package with studio time (the Memory Badge workshop is added to one).";
+  if (people < 1) return "Please choose 1 or 2 activities for each person.";
   if (people > 12) return "For more than 12 people, please email us and we'll set it up.";
 
   // Photo pages (photo collage / photo shapes) only, rebuilt from trusted values.
@@ -52,7 +52,8 @@ async function sanitiseOrder(raw: unknown): Promise<Order | string> {
     const n = Math.round(num(q, 0, 20));
     if (n > 0 && DRINKS.some((d) => d.name === name)) drinks[name] = n;
   }
-  const order: Order = { packages, visit: { date: v.date, time: v.time, people }, pages, drinks };
+  const activities = [...new Set(Array.isArray(o.activities) ? o.activities.map(String) : [])].filter((id) => ACTIVITY_IDS.includes(id as never));
+  const order: Order = { packages, activities, visit: { date: v.date, time: v.time, people }, pages, drinks };
   // Every photo must still be stored, so the studio can print it.
   if ((await missingPhotos(orderPhotoFiles(order))).length) {
     return "One or more of your photos couldn't be found (photos are kept for a while before booking). Please add them again on the pages step, then book.";

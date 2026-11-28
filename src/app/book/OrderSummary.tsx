@@ -1,6 +1,6 @@
 "use client";
 
-import { EXTRA_TIME_RULE, PRICING, formatRM, to12h } from "@/lib/data";
+import { EXTRA_TIME_RULE, PRICING, activityById, formatRM, to12h } from "@/lib/data";
 import { drinkPrice, includedSheets, orderPackages, orderTotals, photoCount } from "@/lib/pricing";
 import type { Order } from "@/lib/types";
 
@@ -16,13 +16,16 @@ export function OrderSummary({ order, children }: { order: Order; children?: Rea
       <dl className="mt-4 space-y-3 text-sm">
         <div>
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-soft">Packages</dt>
+            <dt className="text-ink-soft">Activities</dt>
             <dd className="font-semibold">{packages.length ? formatRM(t.session) : "—"}</dd>
           </div>
           <ul className="text-xs text-ink-soft">
             {packages.map(([p, q]) => (
               <li key={p.id}>{q} × {p.name} · {formatRM(p.price * q)}</li>
             ))}
+            {(order.activities ?? []).length > 0 && (
+              <li>Would like: {(order.activities ?? []).map((id) => activityById(id)?.short).filter(Boolean).join(", ")}</li>
+            )}
           </ul>
           {order.visit?.date && order.visit.time && (
             <p className="text-xs text-ink-soft">
@@ -41,14 +44,14 @@ export function OrderSummary({ order, children }: { order: Order; children?: Rea
                 <li key={p.id}>{p.kind === "collage" ? "Photo collage" : "Photo shapes"} · {photoCount(p)} photo{photoCount(p) === 1 ? "" : "s"}</li>
               ))}
               <li>
-                {included} included in your packages
-                {order.pages.length > included ? `, ${order.pages.length - included} extra at ${formatRM(PRICING.photoSheet)}` : ""}
+                {included ? `${included} included, ` : ""}
+                {order.pages.length - included} at {formatRM(PRICING.photoSheet)} each
               </li>
             </ul>
           </div>
         )}
         <div className="flex justify-between gap-4">
-          <dt className="text-ink-soft">Stationery, water &amp; pastry tasting</dt>
+          <dt className="text-ink-soft">Water &amp; pastry tasting</dt>
           <dd className="font-semibold text-[#3f5e41]">Free</dd>
         </div>
         {drinkLines.length > 0 && (
@@ -69,7 +72,7 @@ export function OrderSummary({ order, children }: { order: Order; children?: Rea
           <dd className="font-display text-2xl font-semibold">{formatRM(t.total)}</dd>
         </div>
       </dl>
-      <p className="mt-2 text-xs text-ink-soft">{EXTRA_TIME_RULE} Extra time and NFC upgrades are paid at the studio.</p>
+      <p className="mt-2 text-xs text-ink-soft">{EXTRA_TIME_RULE} Extra time, extra NFC tags and NFC storage are paid at the studio.</p>
       {children}
     </div>
   );

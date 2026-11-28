@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BADGES, BRACELETS, BRACELET_NOTE, DRINKS, HOSTING_PLANS, NEW_ACCOUNT_GIFT, EXTRA_TIME_RULE, NFC_PRICES, NFC_RULE, PACKAGES, PASTRIES, PRICING, SEED_COUPON, SHOP, formatRM, priceLabel } from "@/lib/data";
+import {
+  ACTIVITIES, BADGES, BRACELETS, DRINKS, EXTRA_TIME_RULE, FREE_PERKS, NFC_PRICES, NFC_RULE, NFC_STORAGE, PACKAGES, PASTRIES, PRICING,
+  SEED_COUPON, SHOP, formatRM, priceLabel,
+} from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Workshop packages from RM8: Basic, Memory Maker, Complete Memory and the Memory Badge workshop. Supplies, water and pastry tastings are free, and new members get a free bracelet or accordion booklet.",
+  description: "Activities from RM17 with 45 minutes in the studio, or 2 for RM32 with 1 hour: photobooth, photo sticker collage, lenticular shifting badges, NFC keychains and magnets, and scrapbook making.",
 };
 
 const TAPES = ["#c4553a", "#e0a93b", "#7d9a7e", "#3d5a80", "#5e3c2b"];
@@ -15,8 +18,7 @@ export default function PricingPage() {
       <p className="font-hand text-2xl text-accent">simple &amp; affordable</p>
       <h1 className="font-display text-4xl font-semibold sm:text-5xl">Pricing</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
-        One package per person. In every workshop, a huge selection of cutters, ribbons, tapes and accessories is free,
-        with free water and a pastry tasting every hour. {NEW_ACCOUNT_GIFT}
+        Choose 1 activity with 45 minutes in the studio, or 2 activities with 1 hour. {FREE_PERKS}
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -31,21 +33,35 @@ export default function PricingPage() {
                 <li key={x} className="flex gap-2"><span className="text-[#3f5e41]" aria-hidden>✓</span>{x}</li>
               ))}
             </ul>
-            {(p.typical || p.note) && <p className="mt-3 text-xs text-ink-soft">{p.typical ?? p.note}</p>}
+            {p.note && <p className="mt-3 text-xs text-ink-soft">{p.note}</p>}
           </section>
         ))}
         <section className="relative flex flex-col rounded-2xl bg-paper-2 p-7">
           <h2 className="font-display text-2xl font-semibold">Extra time</h2>
           <p className="mt-3 font-display text-4xl font-semibold">{formatRM(PRICING.extraHalfHour)}</p>
-          <p className="text-sm text-ink-soft">per 30 minutes</p>
+          <p className="text-sm text-ink-soft">per 30 minutes · {formatRM(PRICING.extraHalfHour + PRICING.jewelleryAccess)} with jewellery sets</p>
           <p className="mt-4 text-sm">{EXTRA_TIME_RULE}</p>
         </section>
       </div>
 
+      <h2 className="mt-12 font-display text-3xl font-semibold">Activities</h2>
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {ACTIVITIES.map((a) => (
+          <li key={a.id} className="rounded-2xl bg-card p-6 shadow-sm">
+            <h3 className="font-display text-xl font-semibold">{a.name}</h3>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {a.includes.map((x) => (
+                <li key={x} className="flex gap-2"><span className="text-[#3f5e41]" aria-hidden>✓</span>{x}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <section className="relative rounded-2xl bg-card p-8 shadow-sm">
           <span className="washi -top-2 left-8 rotate-3" style={{ ["--tape" as string]: "#7d9a7e" }} />
-          <h2 className="font-display text-2xl font-semibold">Badges, NFC, bracelets &amp; necklaces</h2>
+          <h2 className="font-display text-2xl font-semibold">NFC, badges, bracelets &amp; necklaces</h2>
           <ul className="mt-4 divide-y divide-dashed divide-line text-sm">
             {BADGES.map((b) => (
               <li key={b.name} className="flex items-baseline justify-between gap-4 py-2">
@@ -54,7 +70,7 @@ export default function PricingPage() {
               </li>
             ))}
           </ul>
-          <h3 className="mt-5 text-sm font-semibold">NFC, added to a badge (badge price separate)</h3>
+          <h3 className="mt-5 text-sm font-semibold">NFC tags (tap with a phone to play)</h3>
           <ul className="mt-1 divide-y divide-dashed divide-line text-sm">
             {NFC_PRICES.map((n) => (
               <li key={n.name} className="flex items-baseline justify-between gap-4 py-2">
@@ -64,17 +80,16 @@ export default function PricingPage() {
             ))}
           </ul>
           <p className="mt-3 text-xs text-ink-soft">{NFC_RULE}</p>
-          <h3 className="mt-5 text-sm font-semibold">Video hosting (keeps your Memory Badge videos playing)</h3>
+          <h3 className="mt-5 text-sm font-semibold">NFC storage (keeps your videos and music playing)</h3>
           <ul className="mt-1 divide-y divide-dashed divide-line text-sm">
-            {HOSTING_PLANS.map((h) => (
+            {NFC_STORAGE.map((h) => (
               <li key={h.name} className="flex items-baseline justify-between gap-4 py-2">
-                <span>{h.name}{(h.note || h.perMonth) && <span className="block text-xs text-ink-soft">{h.note ?? h.perMonth}</span>}</span>
-                <span className="font-semibold">{formatRM(h.price)}</span>
+                <span>{h.name}<span className="block text-xs text-ink-soft">{[h.limit, h.note ?? h.perMonth].filter(Boolean).join(" · ")}</span></span>
+                <span className="font-semibold">{h.price ? `${formatRM(h.price)}${h.per ? ` ${h.per}` : ""}` : "Free"}</span>
               </li>
             ))}
           </ul>
           <h3 className="mt-5 text-sm font-semibold">Bracelets &amp; necklaces</h3>
-          <p className="mt-0.5 text-xs text-ink-soft">{BRACELET_NOTE} {NEW_ACCOUNT_GIFT}</p>
           <ul className="mt-1 divide-y divide-dashed divide-line text-sm">
             {BRACELETS.map((b) => (
               <li key={b.name} className="flex items-baseline justify-between gap-4 py-2">
@@ -98,7 +113,7 @@ export default function PricingPage() {
             </ul>
             <p className="mt-3 text-xs text-ink-soft">
               Photo sheets you design on our <Link href="/collage" className="underline">Photo Collage page</Link> print as A4
-              photo prints; those in your package are included.
+              photo prints. Receipt photo prints need no booking: just walk in.
             </p>
           </section>
         ))}
@@ -110,7 +125,7 @@ export default function PricingPage() {
         <div className="mt-4 grid gap-8 md:grid-cols-2">
           <table className="w-full text-left text-sm">
             <thead className="text-ink-soft">
-              <tr><th className="py-1.5 font-semibold">Drink</th><th className="py-1.5 text-right font-semibold">Regular</th><th className="py-1.5 text-right font-semibold">With a workshop</th></tr>
+              <tr><th className="py-1.5 font-semibold">Drink</th><th className="py-1.5 text-right font-semibold">Regular</th><th className="py-1.5 text-right font-semibold">With a visit</th></tr>
             </thead>
             <tbody>
               {DRINKS.map((d) => (
@@ -137,7 +152,7 @@ export default function PricingPage() {
       </section>
 
       <div className="mt-12 text-center">
-        <Link href="/book" className="btn btn-primary">Book a workshop</Link>
+        <Link href="/book" className="btn btn-primary">Book a visit</Link>
       </div>
     </div>
   );

@@ -268,7 +268,7 @@ export async function customerOrders(customerId: string): Promise<MyOrder[]> {
   return (data ?? []).map((r) => ({ reference: r.reference, createdAt: r.created_at, visitDate: r.visit_date, total: Number(r.total), walkIn: !!r.walk_in, settled: !!r.settled_at }));
 }
 
-/** A Memory Badge set up while logged in joins the customer's page (if it isn't someone else's already). */
+/** An NFC tag set up while logged in joins the customer's page (if it isn't someone else's already). */
 export async function linkTagToCustomer(tagId: string, customerId: string) {
   await db().from("tags").update({ customer_id: customerId }).eq("id", tagId).is("customer_id", null);
 }

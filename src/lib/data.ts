@@ -10,8 +10,10 @@ export const STUDIO = {
 };
 
 export const PRICING = {
-  extraHalfHour: 7, // RM for each 30-minute block started after the grace period
-  graceMinutes: 15, // free minutes after a package's included time
+  extraHalfHour: 8, // RM per extra 30 minutes (scrapbook making, unlimited materials)
+  jewelleryAccess: 3, // RM on top of each extra 30 minutes for jewellery set access
+  graceMinutes: 0, // no grace period: staff let customers know when their time is up
+  receiptPhoto: 3, // RM, a walk-in receipt photo print
   photoSheet: 2.8, // RM per extra A4 photo sheet (an A4 photo print), beyond those in the packages
   a5Print: 1.8, // RM, a single A5 photo print
   a4Print: 2.8, // RM, a single A4 photo print
@@ -20,44 +22,55 @@ export const PRICING = {
   currency: "RM",
 };
 
-export type PackageId = "basic30" | "basic60" | "memory-maker" | "complete" | "badge";
+export type PackageId = "one" | "two";
 export type Package = {
   id: PackageId;
   name: string;
   price: number; // RM per person
+  minutes: number; // studio time included
+  activities: number; // how many activities
   includes: string[];
-  sheets: number; // A4 photo sheets included (2 A5 prints = 1 sheet)
-  typical?: string; // how long most guests take
+  sheets: number; // A4 photo sheets included (none in Option B)
+  typical?: string;
   note?: string;
-  addOn?: boolean; // taken with a studio-time package (doesn't count as a person)
+  addOn?: boolean;
 };
 
-/** Workshop packages, one per person. */
+/** Option B: one choice per person, 1 activity (45 minutes) or 2 activities (1 hour). */
 export const PACKAGES: Package[] = [
-  { id: "basic30", name: "Basic – 30 minutes", price: 8, sheets: 0, includes: ["30 minutes in the studio", "Shared tools, stationery and stickers"] },
-  { id: "basic60", name: "Basic – 1 hour", price: 14, sheets: 0, includes: ["1 hour in the studio", "Shared tools, stationery and stickers"] },
+  { id: "one", name: "1 activity", price: 17, minutes: 45, activities: 1, sheets: 0, includes: ["Choose 1 activity", "45 minutes in the studio"] },
   {
-    id: "memory-maker", name: "Memory Maker", price: 25, sheets: 1, typical: "Most guests take 1.5–2 hours",
-    includes: ["1 hour in the studio", "1 Memory Badge (a badge with NFC)", "2 A5 photo prints", "1 bracelet"],
-  },
-  {
-    id: "complete", name: "Complete Memory", price: 39, sheets: 2, typical: "Most guests take 2–2.5 hours",
-    includes: ["1 hour in the studio", "1 Memory Badge (a badge with NFC)", "2 A5 photo prints and 1 A4 print", "15-page scrapbook", "1 bracelet"],
-  },
-  {
-    id: "badge", name: "Memory Badge workshop", price: 15, sheets: 0, addOn: true,
-    includes: ["Make your own Memory Badge (a badge with NFC)", "It plays a video of up to 30 seconds", "Sets up your NFC account", "2 years of video hosting, then RM1 a month"],
-    note: "Longer hosting: 5 years RM25, 10 years RM40 or lifetime RM50 (instead of RM15). Studio time is extra: add Basic – 30 minutes (RM8) or Basic – 1 hour (RM14). More Memory Badges: RM2 for the badge plus the NFC price.",
+    id: "two", name: "2 activities", price: 32, minutes: 60, activities: 2, sheets: 0, includes: ["Choose 2 activities", "1 hour in the studio"],
+    note: "Popular: NFC making + photobooth · NFC making + shifting badge · shifting badge + photo sticker collage",
   },
 ];
 export const PACKAGE_IDS = PACKAGES.map((p) => p.id);
 export const packageById = (id: string) => PACKAGES.find((p) => p.id === id);
 
+export type ActivityId = "photobooth" | "sticker" | "lenticular" | "nfc" | "scrapbook";
+export type Activity = { id: ActivityId; name: string; short: string; includes: string[] };
+/** The activities customers choose from. */
+export const ACTIVITIES: Activity[] = [
+  { id: "photobooth", name: "Photobooth collage designing", short: "Photobooth", includes: ["A photobooth session", "4 photo strips to design"] },
+  { id: "sticker", name: "Photo sticker collage making", short: "Photo sticker collage", includes: ["An A5 photo sticker collage"] },
+  { id: "lenticular", name: "Lenticular shifting badge making", short: "Shifting badge", includes: ["1 badge that changes picture as you tilt it"] },
+  {
+    id: "nfc", name: "NFC keychain or magnet making", short: "NFC making",
+    includes: ["1 keychain or magnet with an NFC tag", "Tap it with any phone to play your video or music", "2 months of free storage (up to 10 NFC)"],
+  },
+  {
+    id: "scrapbook", name: "Scrapbook making", short: "Scrapbook making",
+    includes: ["Choose 2 scrapbook mechanics", "1 A5 photo print", "A free accordion booklet", "An extra 30 minutes in the studio"],
+  },
+];
+export const ACTIVITY_IDS = ACTIVITIES.map((a) => a.id);
+export const activityById = (id: string) => ACTIVITIES.find((a) => a.id === id);
+
 /** Packages include 1 hour (used for calendar invites and, later, seating). */
 export const SESSION_HOURS = 1;
 
 /** Extra time, in plain words. */
-export const EXTRA_TIME_RULE = `Staying past your hour? Each extra 30 minutes is RM${PRICING.extraHalfHour}, after a ${PRICING.graceMinutes}-minute grace period.`;
+export const EXTRA_TIME_RULE = `Need more time? Extend with scrapbook making, with unlimited materials: RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery set access). There's no grace period, so we'll let you know when your time is up.`;
 
 /** Seating capacity. Set once the studio layout is known; null = no limit enforced yet. */
 export const SEATING: { seats: number | null } = { seats: null };
@@ -91,10 +104,7 @@ export type Product = {
 export const priceLabel = (p: Pick<Product, "price" | "maxPrice">) =>
   p.maxPrice ? `${formatRM(p.price)}–${formatRM(p.maxPrice).replace(/^RM/, "")}` : p.price === 0 ? "Free" : formatRM(p.price);
 
-/** Bracelets and necklaces: a bracelet is in Memory Maker and Complete Memory, and free for a new account made at the studio. */
-export const BRACELET_NOTE = "Memory Maker and Complete Memory include one bracelet.";
-/** A welcome gift (their choice of a bracelet or an accordion booklet) for customers who create their account when they arrive. */
-export const NEW_ACCOUNT_GIFT = "New here? Create your account when you arrive and get a free bracelet or accordion booklet.";
+/** Bracelets and necklaces, sold at the studio. */
 export const BRACELETS: Product[] = [
   { name: "Bracelet", price: 5 },
   { name: "2 bracelets", price: 8 },
@@ -102,26 +112,27 @@ export const BRACELETS: Product[] = [
 ];
 
 /**
- * Video hosting for Memory Badges (keeps the videos playing). The Memory Badge workshop's RM15 includes 2 years;
- * longer plans replace the RM15. `perMonth` is what staff say to compare the plans.
+ * NFC storage (keeps the videos and music on NFC keychains and magnets playing). NFC making includes the first
+ * 2 months free. `perMonth` is what staff say to compare the plans.
  */
-export type HostingPlan = { name: string; price: number; perMonth?: string; note?: string };
-export const HOSTING_PLANS: HostingPlan[] = [
-  { name: "2 years", price: 15, note: "Included in the Memory Badge workshop, then RM1 a month" },
-  { name: "5 years", price: 25, perMonth: "about 40 sen a month" },
-  { name: "10 years", price: 40, perMonth: "about 33 sen a month" },
-  { name: "Lifetime", price: 50, note: "Just RM10 more than 10 years" },
+export type StoragePlan = { name: string; price: number; per?: string; limit: string; perMonth?: string; note?: string };
+export const NFC_STORAGE: StoragePlan[] = [
+  { name: "First 2 months", price: 0, limit: "up to 10 NFC", note: "Free with NFC making" },
+  { name: "Monthly", price: 1.5, per: "a month", limit: "up to 10 NFC" },
+  { name: "1 year", price: 12, limit: "up to 10 NFC", perMonth: "RM1 a month" },
+  { name: "3 years", price: 30, limit: "up to 20 NFC", perMonth: "about 83 sen a month" },
+  { name: "10 years", price: 50, limit: "up to 30 NFC", perMonth: "about 42 sen a month" },
 ];
-export const HOSTING_RULE = "Your Memory Badge videos stay online for 2 years with the Memory Badge workshop (RM15), then RM1 a month. Or choose 5 years for RM25, 10 years for RM40, or lifetime for RM50.";
+export const NFC_STORAGE_RULE = "NFC making includes 2 months of free storage for up to 10 NFC. After that, keep your videos and music playing for RM1.50 a month, RM12 a year, RM30 for 3 years (up to 20 NFC) or RM50 for 10 years (up to 30 NFC).";
 
-/** Free to use, as much as you like, during every session. */
+/** Materials for scrapbook making (extra studio time): unlimited use. */
 export const FREE_SUPPLIES: { group: string; items: string[] }[] = [
   { group: "Cutters & tapes", items: ["Shaped cutters and corner punches", "Washi and decorative tapes", "Stamps and gel pens", "Themed sticker sheets"] },
   { group: "Ribbons & accessories", items: ["Ribbons in every colour", "Embellishments and accessories", "Decorative papers", "Glue, scissors and the basics"] },
 ];
 
-/** Free in every workshop (shown as perks). */
-export const FREE_PERKS = "Every workshop comes with a huge selection of free cutters, ribbons, tapes and accessories, free water, and a free pastry tasting every hour.";
+/** Free in every visit (shown as perks). */
+export const FREE_PERKS = "Every visit comes with free-flow water and a free pastry tasting every hour.";
 
 /** Badges and keychains. */
 export const BADGES: Product[] = [
@@ -129,18 +140,14 @@ export const BADGES: Product[] = [
   { name: "Keychain", price: 1, note: "RM0.60 with any badge" },
 ];
 
-/**
- * NFC: tap with a phone to play music or a video. A Memory Badge is a badge with NFC. The first comes with the Memory
- * Badge workshop, which also sets up the customer's account; after that, each one is the badge (BADGES) plus
- * the NFC below, priced by what it plays.
- */
+/** NFC tags, priced by what they play, on top of the badge, keychain or magnet. */
 export const NFC_PRICES: Product[] = [
-  { name: "Music", price: 1.5 },
-  { name: "Video up to 10 seconds", price: 2 },
-  { name: "Video up to 30 seconds", price: 2.5 },
-  { name: "Video up to 1 minute", price: 5 },
+  { name: "Music", price: 1 },
+  { name: "Video up to 10 seconds", price: 1.5 },
+  { name: "Video up to 30 seconds", price: 2 },
+  { name: "Video up to 1 minute", price: 4.5 },
 ];
-export const NFC_RULE = "A Memory Badge is a badge with NFC. Your first comes with the Memory Badge workshop (RM15), which also sets up your NFC account. After that, each Memory Badge is the badge (RM2) plus the NFC price.";
+export const NFC_RULE = "NFC tags are priced by what they play, on top of the badge, keychain or magnet. Your first NFC keychain or magnet comes with the NFC making activity.";
 
 /** Things to buy at the studio. */
 export const SHOP: { group: string; blurb: string; items: Product[] }[] = [
@@ -152,6 +159,7 @@ export const SHOP: { group: string; blurb: string; items: Product[] }[] = [
       { name: "A4 photo print", price: PRICING.a4Print },
       { name: "A4 colour print (plain paper)", price: PRICING.a4Colour },
       { name: "A4 black & white print (plain paper)", price: PRICING.a4Mono },
+      { name: "Receipt photo print (walk in, no booking)", price: PRICING.receiptPhoto },
       { name: "15-page scrapbook", price: 15 },
       { name: "30-page scrapbook", price: 20 },
       { name: "2 extra scrapbook pages", price: 1 },
@@ -159,8 +167,8 @@ export const SHOP: { group: string; blurb: string; items: Product[] }[] = [
   },
 ];
 
-/** Café drinks: the regular price, and the price when added to a workshop (also used when pre-ordering). */
-/** `price` null = only sold as a workshop add-on. */
+/** Café drinks: the regular price, and the price when added to a visit (also used when pre-ordering). */
+/** `price` null = only sold with a visit. */
 export type Drink = { name: string; price: number | null; sessionPrice: number };
 export const DRINKS: Drink[] = [
   { name: "Americano", price: 6.5, sessionPrice: 4.9 },
@@ -184,20 +192,20 @@ export const SEED_COUPON = "Every drink at the regular price comes with a seed p
 
 export const FAQS = [
   {
-    q: "Which package should I choose?",
-    a: "Basic (30 minutes for RM8, or 1 hour for RM14) is studio time with our shared tools and stationery. Memory Maker (RM25) adds a Memory Badge (a badge with NFC), two A5 photo prints and a bracelet. Complete Memory (RM39) adds an A4 print and a 15-page scrapbook too. Want to make a Memory Badge? Add the Memory Badge workshop (RM15, with a video of up to 30 seconds) to a Basic package for your studio time.",
+    q: "How does it work?",
+    a: "Choose an activity: RM17 with 45 minutes in the studio, or 2 activities for RM32 with 1 hour. The activities are photobooth collage designing, photo sticker collage making, lenticular shifting badge making, NFC keychain or magnet making, and scrapbook making. Popular pairs: NFC making + photobooth, NFC making + shifting badge, and shifting badge + photo sticker collage.",
   },
   {
-    q: "How does extra time work?",
-    a: `Packages include 1 hour (or 30 minutes for Basic – 30 minutes). After your hour, each extra 30 minutes is RM${PRICING.extraHalfHour}, with a ${PRICING.graceMinutes}-minute grace period. Most Memory Maker guests take 1.5–2 hours, and Complete Memory 2–2.5 hours.`,
+    q: "What if I need more time?",
+    a: `There's no grace period: when your time is up, we'll let you know. You can extend at the front desk with scrapbook making, with unlimited use of materials, for RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery set access), or add another activity.`,
   },
   {
     q: "Do I need to be good at art or crafts?",
-    a: "Not at all. You choose a prepared design and make it yourself with our materials, tools and simple instructions. Our team is happy to help.",
+    a: "Not at all. You make everything yourself with our materials, tools and simple instructions, and our team is happy to help.",
   },
   {
     q: "How do my photo prints work?",
-    a: `Memory Maker includes two A5 photo prints: one A4 sheet you design on our Photo Collage page. Complete Memory adds an A4 print. Split the sheet, make a grid or draw shapes, then add your photos, before your visit or at the studio. Extra sheets are ${formatRM(PRICING.photoSheet)} each.`,
+    a: `Photobooth collage designing gives you 4 photo strips, photo sticker collage making an A5 sticker sheet, and scrapbook making 1 A5 photo print. You can also design photo sheets on our Photo Collage page, before your visit or at the studio: extra A4 photo sheets are ${formatRM(PRICING.photoSheet)}. Or just walk in for a receipt photo print, ${formatRM(PRICING.receiptPhoto)}.`,
   },
   {
     q: "What happens to my photos?",
@@ -205,11 +213,11 @@ export const FAQS = [
   },
   {
     q: "Is there food and coffee?",
-    a: `Water is free, and we bring round a free pastry tasting every hour. Our café serves coffee, matcha, chocolate and pastries. Add an Americano or a pot of tea with free refills to your workshop for ${formatRM(drinkByName("Americano").sessionPrice)}, or a latte or cappuccino for ${formatRM(drinkByName("Latte").sessionPrice)}. ${SEED_COUPON}`,
+    a: `Free-flow water, and a free pastry tasting every hour. Our café serves coffee, matcha, chocolate and pastries. Add an Americano or a pot of tea with free refills to your visit for ${formatRM(drinkByName("Americano").sessionPrice)}, or a latte or cappuccino for ${formatRM(drinkByName("Latte").sessionPrice)}. ${SEED_COUPON}`,
   },
   {
-    q: "What is a Memory Badge?",
-    a: "A badge with NFC: a tiny tag inside plays your music or a video of up to 1 minute when you tap it with a phone, no app needed. Start with the Memory Badge workshop (RM15): it includes your first Memory Badge and sets up your account. After that, each Memory Badge is RM2 for the badge plus the NFC: RM1.50 for music, RM2 for a video up to 10 seconds, RM2.50 up to 30 seconds or RM5 up to 1 minute. Videos stay online for 2 years with the workshop, then RM1 a month, or choose 5 years (RM25), 10 years (RM40) or lifetime (RM50).",
+    q: "How do NFC keychains and magnets work?",
+    a: "A tiny NFC tag inside plays your music or a video of up to 1 minute when you tap it with a phone, no app needed. NFC keychain or magnet making (RM17) includes one with a tag and 2 months of free storage. Extra tags: RM1 for music, RM1.50 for a video up to 10 seconds, RM2 up to 30 seconds or RM4.50 up to 1 minute, plus the badge, keychain or magnet. Storage after 2 months: RM1.50 a month, RM12 a year, RM30 for 3 years or RM50 for 10 years.",
   },
   {
     q: "Is it suitable for kids?",

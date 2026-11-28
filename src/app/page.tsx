@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { BADGES, DRINKS, EXTRA_TIME_RULE, FAQS, NFC_PRICES, PACKAGES, PRICING, formatRM } from "@/lib/data";
+import { ACTIVITIES, DRINKS, EXTRA_TIME_RULE, FAQS, NFC_PRICES, PACKAGES, PRICING, formatRM } from "@/lib/data";
 
 const STEPS = [
-  { n: "01", title: "Choose your package", text: "From a quick 30 minutes to a full scrapbook, and design your photo prints online." },
+  { n: "01", title: "Choose your activities", text: "1 activity with 45 minutes, or 2 with an hour: photobooth, stickers, shifting badges, NFC or scrapbooking." },
   { n: "02", title: "Choose your time", text: "Choose the day and time you'd like to come in." },
-  { n: "03", title: "Choose your drink", text: "Add a coffee to your workshop for less, ready for when you arrive." },
+  { n: "03", title: "Choose your drink", text: "Add a coffee to your visit for less, ready for when you arrive." },
   { n: "04", title: "Excited to see you!", text: "Bring your favourite people. We'll have everything ready." },
 ];
 
@@ -17,7 +17,6 @@ const AUDIENCES = [
 const cheapestDrink = Math.min(...DRINKS.map((d) => d.sessionPrice));
 const cheapestPackage = Math.min(...PACKAGES.map((p) => p.price));
 const cheapestNfc = Math.min(...NFC_PRICES.map((n) => n.price));
-const badgePrice = BADGES.find((b) => b.name === "Badge")!.price;
 
 export default function Home() {
   return (
@@ -27,14 +26,14 @@ export default function Home() {
         <div>
           <p className="font-hand text-2xl text-accent">a hands-on memory creation studio</p>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sage/20 px-3 py-1 text-sm font-semibold text-[#3f5e41] ring-1 ring-sage/40">
-            <span aria-hidden>✂</span> Free stationery, water &amp; a pastry tasting every hour
+            <span aria-hidden>✂</span> Free-flow water &amp; a pastry tasting every hour
           </p>
           <h1 className="mt-2 font-display text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
             Turn your favourite moments into keepsakes you made yourself.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-ink-soft">
-            Bring your photos, tickets and souvenirs. Pick a prepared design and make it yourself: scrapbook pages, photo
-            prints and Memory Badges that play your video. Workshops from {formatRM(cheapestPackage)}.
+            Bring your photos, tickets and souvenirs and make something yourself: photobooth strips, photo sticker collages,
+            shifting badges, NFC keychains that play your video, and scrapbooks. Activities from {formatRM(cheapestPackage)}.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/book" className="btn btn-primary">Book a Session</Link>
@@ -42,7 +41,7 @@ export default function Home() {
           </div>
           <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
             <div>
-              <dt className="text-sm text-ink-soft">Workshops from</dt>
+              <dt className="text-sm text-ink-soft">Activities from</dt>
               <dd className="font-display text-2xl font-semibold">{formatRM(cheapestPackage)}<span className="text-base font-normal text-ink-soft"> /person</span></dd>
             </div>
             <div>
@@ -61,16 +60,21 @@ export default function Home() {
           <div className="relative rotate-[-2deg] rounded-2xl bg-card p-7 pt-9 shadow-xl">
             <span className="washi -top-2 left-8 -rotate-3" style={{ ["--tape" as string]: "#c4553a" }} />
             <span className="washi -top-2 right-6 rotate-6" style={{ ["--tape" as string]: "#7d9a7e" }} />
-            <p className="font-hand text-2xl text-accent">our workshops</p>
+            <p className="font-hand text-2xl text-accent">our activities</p>
             <ul className="mt-2 divide-y divide-dashed divide-line">
               {PACKAGES.map((p) => (
                 <li key={p.id} className="flex items-baseline justify-between gap-4 py-2.5">
                   <span>
                     <span className="font-semibold">{p.name}</span>
-                    <span className="block text-xs text-ink-soft">{p.includes.filter((x) => !x.startsWith("Shared")).join(" · ")}</span>
+                    <span className="block text-xs text-ink-soft">{p.minutes === 60 ? "1 hour" : `${p.minutes} minutes`} in the studio</span>
                   </span>
                   <span className="font-display text-xl font-semibold">{formatRM(p.price)}</span>
                 </li>
+              ))}
+            </ul>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {ACTIVITIES.map((a) => (
+                <li key={a.id} className="rounded-full bg-paper-2 px-2.5 py-1 text-xs">{a.short}</li>
               ))}
             </ul>
             <p className="mt-3 border-t border-dashed border-line pt-3 text-xs text-ink-soft">{EXTRA_TIME_RULE}</p>
@@ -102,9 +106,9 @@ export default function Home() {
           <div>
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">Your photos, printed</h2>
             <p className="mt-3 max-w-2xl text-ink-soft">
-              Memory Maker and Complete Memory include photo prints you design yourself on our website: split an A4 sheet into
-              two A5 prints, make a grid, or draw circles, hearts and stars and fill them with your photos. We print it, you
-              stick it in.
+              Design photo prints yourself on our website: split an A4 sheet into two A5 prints, make a grid, or draw circles,
+              hearts and stars and fill them with your photos. We print it, you stick it in. Just passing by? Walk in for a
+              receipt photo print, {formatRM(PRICING.receiptPhoto)}.
             </p>
             <Link href="/collage" className="btn btn-primary mt-6">Design your photo prints</Link>
           </div>
@@ -124,20 +128,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Memory Badges (badges with NFC) */}
+      {/* NFC keychains and magnets */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="cut-line grid gap-6 rounded-2xl bg-card p-8 md:grid-cols-[1fr_auto] md:items-center md:p-10">
           <div>
             <span className="rounded-full bg-sage/20 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#3f5e41]">New</span>
-            <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Memory Badges: badges that play your video</h2>
+            <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl">NFC keychains &amp; magnets that play your video</h2>
             <p className="mt-2 max-w-2xl text-ink-soft">
-              A Memory Badge is a badge with NFC: tap it with any phone to play your music or a video of up to 1 minute, no
-              app needed. Start with the Memory Badge workshop ({formatRM(PACKAGES.find((p) => p.id === "badge")!.price)}): it
-              includes your first Memory Badge and sets up your account. After that, a Memory Badge is the badge
-              ({formatRM(badgePrice)}) plus NFC from {formatRM(cheapestNfc)}.
+              Tap one with any phone to play your music or a video of up to 1 minute, no app needed. NFC keychain or magnet
+              making ({formatRM(cheapestPackage)}) includes one with a tag and 2 months of free storage. Extra NFC tags from{" "}
+              {formatRM(cheapestNfc)}.
             </p>
           </div>
-          <Link href="/shop" className="btn btn-ghost">See badges</Link>
+          <Link href="/shop" className="btn btn-ghost">See NFC prices</Link>
         </div>
       </section>
 
@@ -165,14 +168,14 @@ export default function Home() {
             <p className="font-hand text-2xl text-mustard">while you create…</p>
             <h2 className="mt-1 font-display text-3xl font-semibold">Shop &amp; café</h2>
             <p className="mt-3 text-paper/80">
-              Choose from a huge selection of cutters, ribbons, tapes and accessories, all free, with free water and a pastry
-              tasting every hour. New here? Create your account when you arrive and get a free bracelet or accordion booklet. Add a coffee to your
-              workshop from {formatRM(cheapestDrink)}, try a pastry, and take home a badge or two.
+              Free-flow water and a pastry tasting every hour come with every visit. Want more time? Scrapbook making gives you
+              unlimited materials for {formatRM(PRICING.extraHalfHour)} per 30 minutes. Add a coffee to your visit from{" "}
+              {formatRM(cheapestDrink)}, try a pastry, and take home a bracelet or two.
             </p>
             <Link href="/shop" className="btn mt-6 bg-paper text-ink hover:bg-white">Visit the shop &amp; café</Link>
           </div>
           <ul className="grid grid-cols-2 gap-3 text-sm">
-            {([["Cutters & tapes", true], ["Ribbons & accessories", true], ["Water", true], ["Pastry tasting", true], ["Coffee & matcha", false], ["Badges & bracelets", false]] as const).map(([x, free]) => (
+            {([["Water", true], ["Pastry tasting", true], ["Unlimited materials", false], ["Coffee & matcha", false], ["NFC keychains", false], ["Bracelets & necklaces", false]] as const).map(([x, free]) => (
               <li key={x} className={`flex items-center justify-between gap-2 rounded-lg border px-4 py-3 ${free ? "border-mustard/60" : "border-paper/20"}`}>
                 {x}
                 {free && <span className="rounded-full bg-mustard px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink">Free</span>}

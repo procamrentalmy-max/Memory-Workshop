@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { CollageView } from "@/components/CollageView";
 import { ShapesView } from "@/components/ShapesView";
-import { EXTRA_TIME_RULE, FREE_PERKS, PACKAGES, PRICING, formatRM } from "@/lib/data";
+import { ACTIVITIES, EXTRA_TIME_RULE, FREE_PERKS, PACKAGES, PRICING, formatRM } from "@/lib/data";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
-import { includedSheets, packagesTotal, peopleCount, photoCount } from "@/lib/pricing";
+import { packagesTotal, peopleCount, photoCount } from "@/lib/pricing";
 import { ActionBar, nextBtn } from "./ActionBar";
 import { OrderSummary } from "./OrderSummary";
 import { notePhotos, releaseUnusedPhotos } from "./devicePhotos";
 import { setOrder, useOrder } from "./orderStore";
 
-/** Step 1: a package for each person, and (optionally) the photo prints included in them. */
+/** Step 1: 1 or 2 activities for each person, which activities they would like, and (optionally) photo sheets. */
 export function PackagesStep() {
   const order = useOrder();
   if (!order) return <p className="text-ink-soft">Loading…</p>;
@@ -36,14 +36,21 @@ export function PackagesStep() {
       releaseUnusedPhotos();
     }
   };
-  const included = includedSheets(order);
+  const chosen = new Set(order.activities ?? []);
+  const toggleActivity = (id: string) =>
+    setOrder((o) => {
+      const set = new Set(o.activities ?? []);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      return { ...o, activities: ACTIVITIES.map((a) => a.id).filter((a) => set.has(a)) };
+    });
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
       <div className="min-w-0">
         <p className="font-hand text-2xl text-accent">step one</p>
-        <h1 className="font-display text-4xl font-semibold sm:text-5xl">Choose your packages</h1>
-        <p className="mt-3 max-w-2xl text-ink-soft">One package per person. {FREE_PERKS} {EXTRA_TIME_RULE}</p>
+        <h1 className="font-display text-4xl font-semibold sm:text-5xl">Choose your activities</h1>
+        <p className="mt-3 max-w-2xl text-ink-soft">For each person: 1 activity with 45 minutes in the studio, or 2 activities with 1 hour. {FREE_PERKS} {EXTRA_TIME_RULE}</p>
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {PACKAGES.filter((p) => !p.addOn).map((p) => (
@@ -70,30 +77,19 @@ export function PackagesStep() {
           ))}
         </ul>
 
-        <h2 className="mt-10 font-display text-2xl font-semibold">Add a Memory Badge workshop</h2>
-        <p className="text-sm text-ink-soft">Taken with a package above, which gives you your studio time.</p>
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-          {PACKAGES.filter((p) => p.addOn).map((p) => (
-              <li key={p.id} className={`flex flex-col rounded-2xl border bg-card p-5 ${qty(p.id) ? "border-accent" : "border-line"}`}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-display text-xl font-semibold">{p.name}</h3>
-                  <span className="font-display text-2xl font-semibold">{formatRM(p.price)}</span>
-                </div>
-                <ul className="mt-2 flex-1 space-y-1 text-sm">
-                  {p.includes.map((x) => (
-                    <li key={x} className="flex gap-2"><span className="text-[#3f5e41]" aria-hidden>✓</span>{x}</li>
-                  ))}
-                </ul>
-                {(p.typical || p.note) && <p className="mt-2 text-xs text-ink-soft">{p.typical ?? p.note}</p>}
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <span className="text-xs text-ink-soft">{qty(p.id) ? `${qty(p.id)} ${p.addOn ? "" : qty(p.id) === 1 ? "person" : "people"}` : p.addOn ? "each" : "per person"}</span>
-                  <div className="flex items-center rounded-full border border-line">
-                    <button type="button" onClick={() => change(p.id, -1)} aria-label={`One less ${p.name}`} disabled={!qty(p.id)} className="h-10 w-10 text-lg disabled:opacity-30">−</button>
-                    <span className="w-6 text-center font-semibold" aria-live="polite">{qty(p.id)}</span>
-                    <button type="button" onClick={() => change(p.id, 1)} aria-label={`One more ${p.name}`} className="h-10 w-10 text-lg">+</button>
-                  </div>
-                </div>
-              </li>
+        <h2 className="mt-10 font-display text-2xl font-semibold">Which activities would you like?</h2>
+        <p className="text-sm text-ink-soft">Tick all that your group is interested in, so we can get them ready. You can still change your mind at the studio.</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          {ACTIVITIES.map((a) => (
+            <li key={a.id}>
+              <label className={`flex h-full cursor-pointer gap-3 rounded-2xl border bg-card p-4 ${chosen.has(a.id) ? "border-accent" : "border-line"}`}>
+                <input type="checkbox" checked={chosen.has(a.id)} onChange={() => toggleActivity(a.id)} className="mt-1 h-4 w-4 accent-[var(--accent)]" />
+                <span>
+                  <span className="block font-semibold">{a.name}</span>
+                  <span className="mt-0.5 block text-xs text-ink-soft">{a.includes.join(" · ")}</span>
+                </span>
+              </label>
+            </li>
           ))}
         </ul>
 
@@ -102,9 +98,7 @@ export function PackagesStep() {
             <div>
               <h2 className="font-display text-2xl font-semibold">Your photo prints</h2>
               <p className="text-sm text-ink-soft">
-                {included
-                  ? `Your packages include ${included} A4 photo sheet${included === 1 ? "" : "s"} (Memory Maker: 2 A5 prints on one sheet). Design them now, or at the studio.`
-                  : "Memory Maker and Complete Memory include photo prints. You can also add photo sheets to any package."}
+                Want extra photo prints? Design A4 photo sheets now or at the studio ({formatRM(PRICING.photoSheet)} each).
               </p>
             </div>
             <Link href="/collage" className="btn btn-ghost !px-5 !py-2.5">
@@ -126,14 +120,14 @@ export function PackagesStep() {
               ))}
             </ul>
           )}
-          <p className="mt-2 text-xs text-ink-soft">Sheets beyond those in your packages are {formatRM(PRICING.photoSheet)} each (an A4 photo print).</p>
+          <p className="mt-2 text-xs text-ink-soft">Each photo sheet is an A4 photo print, {formatRM(PRICING.photoSheet)}.</p>
         </section>
 
-        <ActionBar summary={<>Packages <strong className="ml-1 font-display text-xl">{formatRM(packagesTotal(order))}</strong> <span className="block text-xs text-paper/70">{people} {people === 1 ? "person" : "people"}</span></>}>
+        <ActionBar summary={<>Activities <strong className="ml-1 font-display text-xl">{formatRM(packagesTotal(order))}</strong> <span className="block text-xs text-paper/70">{people} {people === 1 ? "person" : "people"}</span></>}>
           {people ? (
             <Link href="/book/time" className={nextBtn}><span>Next<span className="hidden sm:inline">: choose your time</span> →</span></Link>
           ) : (
-            <span className={`${nextBtn} pointer-events-none opacity-50`} aria-disabled="true">Choose a package</span>
+            <span className={`${nextBtn} pointer-events-none opacity-50`} aria-disabled="true">Choose for each person</span>
           )}
         </ActionBar>
       </div>

@@ -4,7 +4,7 @@ import { JoinForm } from "./JoinForm";
 
 export const metadata: Metadata = {
   title: "Create your account",
-  description: `Create your ${STUDIO.name} account: your Memory Badges, prints and bookings in one place, right on your home screen.`,
+  description: `Create your ${STUDIO.name} account: your NFC keychains, prints and bookings in one place, right on your home screen.`,
 };
 
 export default function JoinPage() {
@@ -13,11 +13,8 @@ export default function JoinPage() {
       <p className="font-hand text-2xl text-accent">welcome to {STUDIO.name}</p>
       <h1 className="font-display text-3xl font-semibold sm:text-4xl">Create your account</h1>
       <p className="mt-3 text-ink-soft">
-        It takes a minute. Your account keeps your Memory Badges, prints and bookings together, and opens straight from
+        It takes a minute. Your account keeps your NFC keychains and magnets, prints and bookings together, and opens straight from
         your home screen.
-      </p>
-      <p className="mt-3 rounded-xl bg-mustard/20 px-4 py-2.5 text-sm font-semibold">
-        Creating your account at the studio? Show your new page to our staff and get a free bracelet or accordion booklet.
       </p>
       <div className="mt-6 rounded-2xl bg-card p-6 shadow-sm">
         <JoinForm />

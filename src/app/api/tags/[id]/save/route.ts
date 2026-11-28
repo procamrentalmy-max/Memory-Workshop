@@ -37,7 +37,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/tags/[id]/s
       videoFile: video, posterFile: posterOk ? poster : null, bytes,
       seconds: Math.round((info.seconds ?? maxSeconds) * 100) / 100, width, height,
     });
-    // Set up while logged in: the Memory Badge shows on the customer's page.
+    // Set up while logged in: the NFC tag shows on the customer's page.
     const session = await getSession().catch(() => null);
     if (session) await linkTagToCustomer(id, session.customer.id);
     return Response.json({ ok: true, url: storage.publicUrl(video) });

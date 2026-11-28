@@ -3,7 +3,7 @@ import { PackagesStep } from "./PackagesStep";
 
 export const metadata: Metadata = {
   title: "Book a Session",
-  description: "Choose your workshop package: Basic from RM8, Memory Maker RM25, Complete Memory RM39, or the Memory Badge workshop RM15.",
+  description: "Book your visit: 1 activity with 45 minutes for RM17, or 2 activities with 1 hour for RM32.",
 };
 
 export default function PackagesStepPage() {

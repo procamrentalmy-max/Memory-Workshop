@@ -17,8 +17,8 @@ export default function CollagePage() {
       <h1 className="font-display text-4xl font-semibold sm:text-5xl">Photo collage</h1>
       <p className="mt-2 max-w-2xl text-ink-soft">
         Design your photo prints on an A4 sheet. Split it into two A5 halves (or any layout), or draw shapes on a blank
-        sheet: circles, hearts, stars or your own outline. Then fill each one with a photo cropped to fit. Memory Maker
-        includes one sheet and Complete Memory two; extra sheets are {formatRM(PRICING.photoSheet)} each.
+        sheet: circles, hearts, stars or your own outline. Then fill each one with a photo cropped to fit. Each sheet is
+        an A4 photo print, {formatRM(PRICING.photoSheet)}.
       </p>
       <div className="mt-6">
         <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>

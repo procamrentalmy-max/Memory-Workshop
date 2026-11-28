@@ -12,7 +12,7 @@ export async function GET() {
     id: "/me",
     name: STUDIO.name,
     short_name: STUDIO.name,
-    description: "Your Memory Badges, prints and bookings.",
+    description: "Your NFC keychains, prints and bookings.",
     start_url: session ? `/me/open/${launchKeyFor(session.token)}` : "/me",
     scope: "/",
     display: "standalone",
