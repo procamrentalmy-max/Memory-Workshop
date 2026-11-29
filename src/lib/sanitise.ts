@@ -2,7 +2,7 @@
 import { MAX_COLLAGE_NODES, type CollageNode, type Orientation } from "./collage";
 import { MAX_FREE_POINTS, MAX_SHAPES, SHAPE_KIND_IDS, fitOnPage, type PhotoShape, type Pt, type ShapeKind } from "./shapes";
 import {
-  FONT_IDS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PATTERN_IDS, STICKER_SRC_RE, STRIPS_PER_SHEET, STRIP_MM, isColour,
+  BG_ID_RE, FONT_IDS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PATTERN_IDS, STICKER_SRC_RE, STRIPS_PER_SHEET, STRIP_MM, isColour,
   type FontId, type PatternId, type Strip, type StripBg, type StripElement,
 } from "./strips";
 import { PHOTO_FILE_RE, type OrderPage, type PhotoFill } from "./types";
@@ -62,6 +62,7 @@ const colour = (v: unknown, fallback: string) => (isColour(v) ? v.toLowerCase() 
 function cleanBg(raw: unknown): StripBg {
   const b = raw as Record<string, unknown> | null;
   if (b?.kind === "gradient") return { kind: "gradient", c: colour(b.c, "#ffffff"), c2: colour(b.c2, "#ffffff") };
+  if (b?.kind === "image" && typeof b.id === "string" && BG_ID_RE.test(b.id)) return { kind: "image", id: b.id, c: colour(b.c, "#ffffff") };
   if (b?.kind === "pattern" && PATTERN_IDS.includes(b.pattern as PatternId)) {
     return { kind: "pattern", pattern: b.pattern as PatternId, c: colour(b.c, "#ffffff"), c2: colour(b.c2, "#000000") };
   }

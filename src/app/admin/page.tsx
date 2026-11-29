@@ -14,6 +14,8 @@ import { qrSvg, siteBase } from "@/lib/siteUrl";
 import { changeStudioCode, createTagBatch, removeTagVideo, toggleTag } from "./actions";
 import { CopyButton } from "./CopyButton";
 import { MenuUploader } from "./MenuUploader";
+import { BackgroundManager } from "./BackgroundManager";
+import { listBackgrounds } from "@/lib/backgrounds";
 import { PhotoCleanupButton } from "./PhotoCleanupButton";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -36,6 +38,12 @@ async function CafeMenuStatus() {
       <MenuUploader hasMenu={Boolean(menu)} />
     </div>
   );
+}
+
+async function StripBackgrounds() {
+  const list = await listBackgrounds({ includeHidden: true }).catch((e: Error) => e);
+  if (list instanceof Error) return <p className="mt-4 text-sm text-accent">{list.message}</p>;
+  return <BackgroundManager backgrounds={list} />;
 }
 
 async function PhotoCleanup() {
@@ -269,6 +277,18 @@ export default function AdminPage() {
           Shown on the Shop &amp; Café page as a &ldquo;View our café menu&rdquo; button. Uploading a new one replaces the old one. PDF, under 4.4 MB.
         </p>
         <Suspense fallback={<p className="mt-4 text-ink-soft">Loading…</p>}><CafeMenuStatus /></Suspense>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="font-display text-2xl font-semibold">Photo strip backgrounds</h2>
+        <p className="mt-1 max-w-2xl text-sm text-ink-soft">
+          Pictures customers can choose as the background of their photobooth strips, on top of the built-in colours and patterns. Use
+          pictures you have the rights to print (for example digital papers with a commercial licence). Each one is cut to the strip size
+          here before it&apos;s saved.
+        </p>
+        <div className="mt-4">
+          <Suspense fallback={<p className="text-ink-soft">Loading…</p>}><StripBackgrounds /></Suspense>
+        </div>
       </section>
 
       <section className="mt-14">

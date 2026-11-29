@@ -52,7 +52,7 @@ export type ActivityId = "photobooth" | "sticker" | "nfc" | "scrapbook";
 export type Activity = { id: ActivityId; name: string; short: string; includes: string[] };
 /** The activities customers choose from. */
 export const ACTIVITIES: Activity[] = [
-  { id: "photobooth", name: "Photobooth collage designing", short: "Photobooth", includes: ["A photobooth session", "4 photo strips to design"] },
+  { id: "photobooth", name: "Photobooth collage designing", short: "Photobooth", includes: ["15 minutes in the photobooth", "30 minutes to design your 4 photo strips", "4 photo strips (one A5 print)"] },
   { id: "sticker", name: "Photo sticker collage making", short: "Photo sticker collage", includes: ["An A5 photo sticker collage"] },
   {
     id: "nfc", name: "NFC keychain or magnet making", short: "NFC making",

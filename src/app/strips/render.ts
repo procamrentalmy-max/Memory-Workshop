@@ -3,8 +3,9 @@
 import { photoSrc } from "@/components/PhotoImg";
 import { photoPlacement } from "@/lib/printing";
 import { decorationById, decorationSvg } from "@/lib/stripDecor";
-import { STRIP_MM, type FontId, type Strip, type StripBg, type StripElement, type StripText } from "@/lib/strips";
+import { STRIP_MM, backgroundSrc, type FontId, type Strip, type StripBg, type StripElement, type StripText } from "@/lib/strips";
 import { canvasFont, loadFonts } from "./fonts";
+import { drawPattern } from "./patterns";
 
 /* ───────────── sticker library ───────────── */
 
@@ -149,20 +150,10 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   else ctx.rect(x, y, w, h);
 }
 
-let heartPath: Path2D | null = null; // made on first use (Path2D only exists in the browser)
-const heart = () => (heartPath ??= new Path2D("M50 88C20 66 4 48 4 28C4 13 15 4 28 4c10 0 18 6 22 14C54 10 62 4 72 4c13 0 24 9 24 24 0 20-16 38-46 60Z"));
-function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: number) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 ? R * 0.45 : R;
-    ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
-  }
-  ctx.closePath();
-  ctx.fill();
-}
+/** Studio background pictures (already cut to the strip's size at 400 dpi), served by the site. */
+const backgroundImage = (id: string, onReady?: () => void) => image(`bg|${id}`, () => loadImage(backgroundSrc(id)), onReady);
 
-function drawBackground(ctx: CanvasRenderingContext2D, bg: StripBg, k: number) {
+function drawBackground(ctx: CanvasRenderingContext2D, bg: StripBg, k: number, opts: DrawOptions) {
   const W = STRIP_MM.w * k, H = STRIP_MM.h * k;
   if (bg.kind === "gradient") {
     const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -174,79 +165,10 @@ function drawBackground(ctx: CanvasRenderingContext2D, bg: StripBg, k: number) {
   }
   ctx.fillStyle = bg.c;
   ctx.fillRect(0, 0, W, H);
-  if (bg.kind !== "pattern") return;
-  const c2 = bg.c2;
-  ctx.fillStyle = c2;
-  ctx.strokeStyle = c2;
-  const mm = (v: number) => v * k;
-  switch (bg.pattern) {
-    case "dots":
-      for (let row = 0, y = 2; y < STRIP_MM.h + 3; y += 5, row++)
-        for (let x = row % 2 ? 4.5 : 1.75; x < STRIP_MM.w + 3; x += 5.5) {
-          ctx.beginPath();
-          ctx.arc(mm(x), mm(y), mm(1.1), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      break;
-    case "stripes":
-      for (let x = 0; x < STRIP_MM.w; x += 6) ctx.fillRect(mm(x), 0, mm(3), H);
-      break;
-    case "diagonal":
-      ctx.lineWidth = mm(2.2);
-      for (let x = -STRIP_MM.h; x < STRIP_MM.w + STRIP_MM.h; x += 6) {
-        ctx.beginPath();
-        ctx.moveTo(mm(x), 0);
-        ctx.lineTo(mm(x + STRIP_MM.h), H);
-        ctx.stroke();
-      }
-      break;
-    case "gingham":
-      ctx.globalAlpha = 0.45;
-      for (let x = 0; x < STRIP_MM.w; x += 7) ctx.fillRect(mm(x), 0, mm(3.5), H);
-      for (let y = 0; y < STRIP_MM.h; y += 7) ctx.fillRect(0, mm(y), W, mm(3.5));
-      ctx.globalAlpha = 1;
-      break;
-    case "checker":
-      for (let y = 0, j = 0; y < STRIP_MM.h; y += 5.25, j++)
-        for (let x = 0, i = 0; x < STRIP_MM.w; x += 5.25, i++) if ((i + j) % 2) ctx.fillRect(mm(x), mm(y), mm(5.25) + 0.5, mm(5.25) + 0.5);
-      break;
-    case "grid":
-      ctx.lineWidth = Math.max(1, mm(0.25));
-      for (let x = 1.25; x < STRIP_MM.w; x += 5) { ctx.beginPath(); ctx.moveTo(mm(x), 0); ctx.lineTo(mm(x), H); ctx.stroke(); }
-      for (let y = 4; y < STRIP_MM.h; y += 5) { ctx.beginPath(); ctx.moveTo(0, mm(y)); ctx.lineTo(W, mm(y)); ctx.stroke(); }
-      break;
-    case "hearts":
-      for (let row = 0, y = 3; y < STRIP_MM.h + 4; y += 8, row++)
-        for (let x = row % 2 ? 8 : 2; x < STRIP_MM.w + 4; x += 12) {
-          ctx.save();
-          ctx.translate(mm(x), mm(y));
-          ctx.rotate(row % 2 ? 0.2 : -0.2);
-          ctx.scale(mm(3.2) / 100, mm(3.2) / 100);
-          ctx.translate(-50, -46);
-          ctx.fill(heart());
-          ctx.restore();
-        }
-      break;
-    case "stars":
-      for (let row = 0, y = 3; y < STRIP_MM.h + 4; y += 8, row++)
-        for (let x = row % 2 ? 8.5 : 2.5; x < STRIP_MM.w + 4; x += 12) star(ctx, mm(x), mm(y), mm(1.9));
-      break;
-    case "waves":
-      ctx.lineWidth = mm(0.8);
-      for (let y = 3; y < STRIP_MM.h + 4; y += 6) {
-        ctx.beginPath();
-        for (let x = 0; x <= STRIP_MM.w; x += 0.5) ctx.lineTo(mm(x), mm(y + Math.sin((x / 6) * Math.PI) * 1.1));
-        ctx.stroke();
-      }
-      break;
-    case "film":
-      for (let y = 1.6; y < STRIP_MM.h - 1; y += 4) {
-        for (const x of [0.9, STRIP_MM.w - 0.9 - 1.7]) {
-          roundRect(ctx, mm(x), mm(y), mm(1.7), mm(1.3), mm(0.3));
-          ctx.fill();
-        }
-      }
-      break;
+  if (bg.kind === "pattern") drawPattern(ctx, bg.pattern, bg.c, bg.c2, k);
+  if (bg.kind === "image") {
+    const img = backgroundImage(bg.id, opts.onAssetLoad);
+    if (img) ctx.drawImage(img, 0, 0, W, H);
   }
 }
 
@@ -275,7 +197,7 @@ export function drawStrip(ctx: CanvasRenderingContext2D, strip: Strip, k: number
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  drawBackground(ctx, strip.bg, k);
+  drawBackground(ctx, strip.bg, k, opts);
   for (const el of strip.els) drawElement(ctx, el, k, opts);
   ctx.restore();
 }
@@ -350,6 +272,11 @@ export async function prepareStrip(strip: Strip, k: number) {
       return null;
     }),
   );
+  if (strip.bg.kind === "image") {
+    const id = strip.bg.id;
+    await new Promise<void>((r) => { if (backgroundImage(id, () => r()) !== undefined) r(); });
+    // A picture deleted on the admin page prints as its plain background colour.
+  }
   const missing = strip.els.filter((el) => el.kind === "photo" && el.photo && !images.get(`p|${el.photo.file}`)?.img);
   if (missing.length) throw new Error("A photo couldn't be loaded. It may already have been deleted.");
 }

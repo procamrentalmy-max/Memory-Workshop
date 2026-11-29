@@ -1,10 +1,10 @@
-// Video storage for NFC tags: Cloudflare R2 (S3-compatible). Not Supabase.
+// File storage: Cloudflare R2 (S3-compatible). Not Supabase. Holds NFC tag videos and photo-strip backgrounds.
 //
 // In Vercel, set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET and R2_PUBLIC_URL
 // (the bucket's public address, e.g. https://pub-xxxx.r2.dev or your own videos.example.com).
 // For testing on a computer only: TAG_STORAGE=local keeps the files in a temporary folder instead.
 import { AwsClient } from "aws4fetch";
-import { mkdir, open, rm, stat } from "node:fs/promises";
+import { mkdir, open, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -19,6 +19,10 @@ export type TagStorage = {
   /** The first `bytes` bytes of the stored file, or null if it isn't there. */
   readStart(key: string, bytes: number): Promise<Uint8Array | null>;
   remove(keys: string[]): Promise<void>;
+  /** Saves a small file straight from the server. */
+  put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  /** A stored file's bytes, or null if it isn't there. */
+  get(key: string): Promise<Uint8Array | null>;
 };
 
 function r2Storage(): TagStorage | null {
@@ -46,6 +50,14 @@ function r2Storage(): TagStorage | null {
     async remove(keys) {
       await Promise.all(keys.map((k) => client.fetch(objectUrl(k), { method: "DELETE" })));
     },
+    async put(key, bytes, contentType) {
+      const res = await client.fetch(objectUrl(key), { method: "PUT", body: bytes as BodyInit, headers: { "Content-Type": contentType } });
+      if (!res.ok) throw new Error(`Upload to storage failed (${res.status}).`);
+    },
+    async get(key) {
+      const res = await client.fetch(objectUrl(key));
+      return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+    },
   };
 }
 
@@ -71,6 +83,11 @@ const localStorage: TagStorage = {
   async remove(keys) {
     await Promise.all(keys.map((k) => rm(localFilePath(k), { force: true })));
   },
+  async put(key, bytes) {
+    await ensureLocalDir(key);
+    await writeFile(localFilePath(key), bytes);
+  },
+  get: async (key) => readFile(localFilePath(key)).then((b) => new Uint8Array(b)).catch(() => null),
 };
 export const ensureLocalDir = (key: string) => mkdir(path.dirname(localFilePath(key)), { recursive: true });
 

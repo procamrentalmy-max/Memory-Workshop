@@ -6,8 +6,8 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { PRICING, formatRM } from "@/lib/data";
 import { dpiQuality, photoDpi } from "@/lib/printing";
 import {
-  FONTS, LAYOUTS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PALETTE, PATTERNS, STRIPS_PER_SHEET, STRIP_MM, TEMPLATES,
-  applyLayout, captionY, cloneStrip, newElId, newStripSheet, stripPhotos,
+  FONTS, LAYOUTS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PALETTE, PALETTES, PATTERNS, STRIPS_PER_SHEET, STRIP_MM, TEMPLATES,
+  applyLayout, backgroundSrc, captionY, cloneStrip, newElId, newStripSheet, stripPhotos,
   type FontId, type LayoutId, type PatternId, type Strip, type StripBg, type StripElement, type StripPhoto, type StripSheet, type StripText,
 } from "@/lib/strips";
 import { decorationById } from "@/lib/stripDecor";
@@ -38,6 +38,10 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const GRADIENTS: [string, string][] = [
   ["#fde2e4", "#f9c6d3"], ["#fff59d", "#ffb74d"], ["#b2ebf2", "#d1c4e9"], ["#dcedc8", "#81d4fa"],
   ["#283593", "#7e57c2"], ["#f48fb1", "#7e57c2"], ["#ffe082", "#f48fb1"], ["#1b1b1b", "#424242"],
+  ["#fff1e8", "#ffc3a0"], ["#e0c3fc", "#8ec5fc"], ["#fbc2eb", "#a6c1ee"], ["#fdfcfb", "#e2d1c3"],
+  ["#a1c4fd", "#c2e9fb"], ["#ffecd2", "#fcb69f"], ["#d4fc79", "#96e6a1"], ["#f6d365", "#fda085"],
+  ["#89f7fe", "#66a6ff"], ["#ff9a9e", "#fecfef"], ["#c1dfc4", "#deecdd"], ["#e6dada", "#274046"],
+  ["#141e30", "#243b55"], ["#ff758c", "#ff7eb3"], ["#f5efef", "#feada6"], ["#cfd9df", "#e2ebf0"],
 ];
 
 /** The photo strip designer: the URL can open a page from the order (?edit=<id>) or switch to studio mode (?studio=CODE). */
@@ -732,48 +736,95 @@ function TemplatesTab({ onPick }: { onPick: (s: Strip) => void }) {
   );
 }
 
-function BackgroundTab({ bg, onChange }: { bg: StripBg; onChange: (bg: StripBg) => void }) {
+/** Studio background pictures, loaded once per visit. */
+let studioBgs: Promise<{ id: string; label: string }[]> | null = null;
+const loadStudioBgs = () => {
+  studioBgs ??= fetch("/api/backgrounds").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  return studioBgs;
+};
+
+const BackgroundTab = memo(function BackgroundTab({ bg, onChange }: { bg: StripBg; onChange: (bg: StripBg) => void }) {
+  const [pictures, setPictures] = useState<{ id: string; label: string }[] | null>(null);
+  const [palette, setPalette] = useState(0);
+  const [showPics, setShowPics] = useState(24);
+  useEffect(() => { loadStudioBgs().then(setPictures); }, []);
+  const [, pc, pc2] = PALETTES[palette];
+  const colours = (id: PatternId) => (id === "film" ? { c: pc2, c2: pc } : { c: pc, c2: pc2 });
   const c = bg.c;
-  const c2 = bg.kind === "solid" ? "#ffffff" : bg.c2;
+  const c2 = bg.kind === "pattern" || bg.kind === "gradient" ? bg.c2 : "#ffffff";
   return (
-    <div className="space-y-3">
-      <div>
-        <h3 className="mb-1 text-xs font-semibold">Colour</h3>
-        <Swatches label="Background colour" value={bg.kind === "solid" ? c : undefined} onPick={(v) => v && onChange(bg.kind === "pattern" ? { ...bg, c: v } : { kind: "solid", c: v })} />
-      </div>
-      <div>
-        <h3 className="mb-1 text-xs font-semibold">Gradient</h3>
-        <div className="flex flex-wrap gap-1.5">
-          {GRADIENTS.map(([a, b]) => (
-            <button key={a + b} type="button" onClick={() => onChange({ kind: "gradient", c: a, c2: b })} aria-label={`Gradient ${a} to ${b}`}
-              className={`h-8 w-5 rounded ring-1 ${bg.kind === "gradient" && bg.c === a && bg.c2 === b ? "ring-2 ring-accent" : "ring-black/15"}`}
-              style={{ background: `linear-gradient(${a}, ${b})` }} />
-          ))}
+    <div className="space-y-4">
+      {pictures && pictures.length > 0 && (
+        <div>
+          <h3 className="mb-1 text-xs font-semibold">Studio backgrounds</h3>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(2.6rem,1fr))] gap-1.5">
+            {pictures.slice(0, showPics).map((p) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => onChange({ kind: "image", id: p.id, c: "#ffffff" })} title={p.label} aria-label={`Background: ${p.label || "picture"}`}
+                  className={`block w-full overflow-hidden rounded ${bg.kind === "image" && bg.id === p.id ? "ring-2 ring-accent" : "ring-1 ring-black/15"}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={backgroundSrc(p.id, true)} alt="" loading="lazy" className="block h-16 w-full object-cover object-top" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {pictures.length > showPics && (
+            <button type="button" onClick={() => setShowPics((n) => n + 48)} className="mt-2 w-full rounded-full border border-line bg-white py-1.5 text-xs font-semibold">
+              Show more ({pictures.length - showPics})
+            </button>
+          )}
         </div>
-      </div>
+      )}
       <div>
-        <h3 className="mb-1 text-xs font-semibold">Pattern</h3>
-        <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
-          {PATTERNS.map((p) => (
-            <button key={p.id} type="button" title={p.label} aria-label={p.label} aria-pressed={bg.kind === "pattern" && bg.pattern === p.id}
-              onClick={() => onChange({ kind: "pattern", pattern: p.id, c: bg.kind === "pattern" ? c : p.id === "film" ? "#1b1b1b" : c, c2: p.id === "film" ? "#ffffff" : bg.kind === "pattern" ? c2 : "#f48fb1" })}
-              className={`overflow-hidden rounded ${bg.kind === "pattern" && bg.pattern === p.id ? "ring-2 ring-accent" : "ring-1 ring-black/15"}`}>
-              <StripCanvas strip={{ bg: { kind: "pattern", pattern: p.id as PatternId, c: p.id === "film" ? "#1b1b1b" : "#fff7ec", c2: p.id === "film" ? "#ffffff" : "#f48fb1" }, els: [] }} px={36} className="block h-10 w-full object-cover object-top" />
+        <h3 className="mb-1 text-xs font-semibold">Patterns</h3>
+        <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label="Pattern colours">
+          {PALETTES.map(([name, a, b], i) => (
+            <button key={name} type="button" onClick={() => setPalette(i)} aria-pressed={i === palette} title={name}
+              className={`flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-2 text-[11px] ${i === palette ? "bg-ink text-paper" : "bg-paper-2 text-ink-soft"}`}>
+              <span className="h-4 w-4 rounded-full border border-black/10" style={{ background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }} />
+              {name}
             </button>
           ))}
         </div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(2.6rem,1fr))] gap-1.5">
+          {PATTERNS.map((p) => {
+            const col = colours(p.id);
+            const on = bg.kind === "pattern" && bg.pattern === p.id && bg.c === col.c && bg.c2 === col.c2;
+            return (
+              <button key={p.id} type="button" title={p.label} aria-label={`${p.label}, ${PALETTES[palette][0]}`} aria-pressed={on}
+                onClick={() => onChange({ kind: "pattern", pattern: p.id, ...col })}
+                className={`overflow-hidden rounded ${on ? "ring-2 ring-accent" : "ring-1 ring-black/15"}`}>
+                <StripCanvas strip={{ bg: { kind: "pattern", pattern: p.id, ...col }, els: [] }} px={60} className="block h-12 w-full object-cover object-top" style={{ aspectRatio: "auto" }} />
+              </button>
+            );
+          })}
+        </div>
         {bg.kind === "pattern" && (
-          <div className="mt-2 space-y-2">
-            <p className="text-xs text-ink-soft">Pattern colour</p>
+          <div className="mt-3 space-y-2">
+            <p className="text-xs text-ink-soft">Your own pattern colour</p>
             <Swatches label="Pattern colour" value={c2} onPick={(v) => v && onChange({ ...bg, c2: v })} />
             <p className="text-xs text-ink-soft">Background behind the pattern</p>
             <Swatches label="Background behind the pattern" value={c} onPick={(v) => v && onChange({ ...bg, c: v })} />
           </div>
         )}
       </div>
+      <div>
+        <h3 className="mb-1 text-xs font-semibold">Gradients</h3>
+        <div className="flex flex-wrap gap-1.5">
+          {GRADIENTS.map(([a, b]) => (
+            <button key={a + b} type="button" onClick={() => onChange({ kind: "gradient", c: a, c2: b })} aria-label={`Gradient ${a} to ${b}`}
+              className={`h-9 w-5 rounded ring-1 ${bg.kind === "gradient" && bg.c === a && bg.c2 === b ? "ring-2 ring-accent" : "ring-black/15"}`}
+              style={{ background: `linear-gradient(${a}, ${b})` }} />
+          ))}
+        </div>
+      </div>
+      <div>
+        <h3 className="mb-1 text-xs font-semibold">Plain colour</h3>
+        <Swatches label="Background colour" value={bg.kind === "solid" ? c : undefined} onPick={(v) => v && onChange({ kind: "solid", c: v })} />
+      </div>
     </div>
   );
-}
+});
 
 function TextTab({ selected, onAdd, onChange }: {
   selected: StripText | null; onAdd: (t: string, font: FontId, c: string, outline?: string) => void; onChange: (fn: (e: StripText) => StripText) => void;

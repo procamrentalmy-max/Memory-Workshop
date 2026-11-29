@@ -91,11 +91,11 @@ export default function SopPage() {
           </Say>
           <p>Note which activities they choose (a booking shows the ones they ticked, e.g. {short("nfc")} and {short("photobooth")}).</p>
           <p>
-            <strong>Photobooth strips:</strong> after the photobooth, customers design their 4 strips on the{" "}
+            <strong>Photobooth:</strong> 15 minutes in the photobooth, then 30 minutes to design their 4 strips at their table on the{" "}
             <Link href="/strips" className="underline">photo strips page</Link> (from the table QR: Photo Prints, then &ldquo;Design your photo
             strips&rdquo;) and send them to print. Print the A5 borderless at actual size, then cut at the marks.
           </p>
-          <Say>Add your photos, then decorate your strips with stickers and text. When you&apos;re happy, press &ldquo;Send to print&rdquo; and we&apos;ll bring them over.</Say>
+          <Say>You have 15 minutes in the photobooth, then 30 minutes to design your strips. Add your photos, then decorate them with stickers, text and backgrounds. When you&apos;re happy, press &ldquo;Send to print&rdquo; and we&apos;ll bring them over.</Say>
         </Section>
 
         <Section n={3} title="When their time is up (no grace period)">

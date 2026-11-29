@@ -10,25 +10,84 @@ export const STRIP_SHEET_MM = { w: STRIP_MM.w * STRIPS_PER_SHEET, h: STRIP_MM.h 
 export const MAX_STRIP_ELEMENTS = 80;
 export const MAX_TEXT_LENGTH = 80;
 
-export type PatternId = "dots" | "stripes" | "diagonal" | "gingham" | "checker" | "grid" | "hearts" | "stars" | "film" | "waves";
-export const PATTERNS: { id: PatternId; label: string }[] = [
+/** Background patterns, drawn by code (sharp at any size): `c` is the background, `c2` the pattern. */
+export const PATTERNS = [
   { id: "dots", label: "Polka dots" },
+  { id: "dots-big", label: "Big dots" },
+  { id: "dots-tiny", label: "Tiny dots" },
   { id: "gingham", label: "Gingham" },
+  { id: "gingham-big", label: "Big gingham" },
   { id: "checker", label: "Checks" },
+  { id: "wavy-checks", label: "Wavy checks" },
+  { id: "plaid", label: "Plaid" },
+  { id: "argyle", label: "Argyle" },
+  { id: "harlequin", label: "Harlequin" },
   { id: "stripes", label: "Stripes" },
   { id: "diagonal", label: "Diagonal stripes" },
-  { id: "grid", label: "Grid paper" },
-  { id: "hearts", label: "Hearts" },
-  { id: "stars", label: "Stars" },
+  { id: "candy", label: "Candy stripes" },
+  { id: "rainbow", label: "Pastel rainbow" },
+  { id: "groovy", label: "Groovy waves" },
   { id: "waves", label: "Waves" },
+  { id: "chevron", label: "Chevron" },
+  { id: "zigzag", label: "Zigzag lines" },
+  { id: "scallops", label: "Scallops" },
+  { id: "sunburst", label: "Sunburst" },
+  { id: "halftone", label: "Halftone" },
+  { id: "hearts", label: "Hearts" },
+  { id: "hearts-line", label: "Doodle hearts" },
+  { id: "stars", label: "Stars" },
+  { id: "sparkles", label: "Sparkles" },
+  { id: "moons", label: "Moons & stars" },
+  { id: "ditsy", label: "Ditsy flowers" },
+  { id: "daisies", label: "Daisies" },
+  { id: "cherries", label: "Cherries" },
+  { id: "bows", label: "Bows" },
+  { id: "clouds", label: "Clouds" },
+  { id: "bubbles", label: "Bubbles" },
+  { id: "confetti", label: "Confetti" },
+  { id: "terrazzo", label: "Terrazzo" },
+  { id: "leopard", label: "Leopard" },
+  { id: "cow", label: "Cow print" },
+  { id: "grid", label: "Grid paper" },
+  { id: "dot-grid", label: "Dot grid" },
+  { id: "notebook", label: "Notebook" },
+  { id: "kraft", label: "Speckled paper" },
   { id: "film", label: "Film strip" },
+] as const;
+export type PatternId = (typeof PATTERNS)[number]["id"];
+
+/** Colour pairs for the background gallery: [name, background, pattern]. */
+export const PALETTES: [string, string, string][] = [
+  ["Strawberry milk", "#fde2e4", "#f48fb1"],
+  ["Cherry", "#ffffff", "#d62839"],
+  ["Butter", "#fff6d5", "#f2c14e"],
+  ["Matcha", "#eef4e6", "#7fae7a"],
+  ["Sky", "#e7f3fc", "#6fa8dc"],
+  ["Lavender", "#f1ebfb", "#a78bdb"],
+  ["Peach", "#fff1e8", "#ff9a76"],
+  ["Mocha", "#f3ebe2", "#8d6e63"],
+  ["Mint & coral", "#e4f6ef", "#ff7f6e"],
+  ["Bubblegum", "#ffd6e8", "#ffffff"],
+  ["Navy", "#1f2a44", "#f5e6b8"],
+  ["Black & white", "#ffffff", "#1b1b1b"],
+  ["Night", "#141414", "#f2f2f2"],
+  ["Kraft", "#c9a77c", "#5d4330"],
 ];
-export const PATTERN_IDS = PATTERNS.map((p) => p.id);
+
+export const PATTERN_IDS: readonly string[] = PATTERNS.map((p) => p.id);
 
 export type StripBg =
   | { kind: "solid"; c: string }
   | { kind: "gradient"; c: string; c2: string } // top to bottom
-  | { kind: "pattern"; pattern: PatternId; c: string; c2: string }; // c = background, c2 = pattern
+  | { kind: "pattern"; pattern: PatternId; c: string; c2: string } // c = background, c2 = pattern
+  | { kind: "image"; id: string; c: string }; // a studio background picture (uploaded on the admin page); c shows while it loads
+
+/** Studio background pictures are stored as "<uuid>.jpg", already cut to the strip's size. */
+export const BG_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** Where a studio background picture is served from (`thumb`: its small preview). */
+export const backgroundSrc = (id: string, thumb = false) => `/api/backgrounds/${id}${thumb ? "?size=thumb" : ""}`;
+/** Pixel size of an uploaded background: the strip at 400 dpi. */
+export const BG_PX = { w: Math.round((52.5 / 25.4) * 400), h: Math.round((148 / 25.4) * 400) };
 
 type Placed = { id: string; x: number; y: number; w: number; h: number; rot: number };
 export type StripPhoto = Placed & { kind: "photo"; radius: number; border?: string; photo?: PhotoFill };
