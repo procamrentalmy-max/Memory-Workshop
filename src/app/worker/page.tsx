@@ -3,9 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CollageView } from "@/components/CollageView";
 import { ShapesView } from "@/components/ShapesView";
-import { PRICING, activityById, formatRM, to12h } from "@/lib/data";
+import { activityById, formatRM, to12h } from "@/lib/data";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
-import { orderPackages } from "@/lib/pricing";
+import { orderPackages, pagesPrice, photoCount } from "@/lib/pricing";
 import { dpiQuality, photoDpi, printSheet } from "@/lib/printing";
 import { getWorkerOrders, type Booking } from "@/lib/store";
 import type { OrderPage } from "@/lib/types";
@@ -14,6 +14,7 @@ import { AutoRefresh } from "./AutoRefresh";
 import { CustomerHelp } from "./CustomerHelp";
 import { OrderActions } from "./OrderActions";
 import { PrintButton } from "./PrintButton";
+import { StripSheetView } from "../strips/StripCanvas";
 
 export const metadata: Metadata = { title: "Worker · Print orders", robots: { index: false } };
 
@@ -23,7 +24,7 @@ const klTime = (iso: string) => new Intl.DateTimeFormat("en-MY", { timeZone: KL,
 const dayLabel = (date: string, today: string) =>
   date === today ? "Today" : new Date(`${date}T00:00:00Z`).toLocaleDateString("en-MY", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 
-const isPhotoPage = (p: OrderPage) => p.kind === "collage" || p.kind === "shapes";
+const isPhotoPage = (p: OrderPage) => p.kind === "collage" || p.kind === "shapes" || p.kind === "strips";
 
 export default function WorkerPage() {
   return (
@@ -118,7 +119,7 @@ function OrderCard({ booking: b, today }: { booking: Booking; today: string }) {
           </p>
           <p className="text-xs text-ink-soft">
             {b.walkIn
-              ? `${photoPages.length} photo sheet${photoPages.length === 1 ? "" : "s"} · ${formatRM(PRICING.photoSheet)} each · add to their bill`
+              ? `${photoPages.length} photo sheet${photoPages.length === 1 ? "" : "s"} · ${formatRM(pagesPrice(photoPages))} · add to their bill${photoPages.some((p) => p.kind === "strips") ? " (one strips sheet comes with each photobooth activity)" : ""}`
               : `${orderPackages(b.order).map(([p, q]) => `${q} × ${p.name}`).join(", ") || "No package"}${(b.order.activities ?? []).length ? ` (${(b.order.activities ?? []).map((id) => activityById(id)?.short).filter(Boolean).join(", ")})` : ""} · order total ${formatRM(b.totals.total)} · ${b.payment}`}
           </p>
           {b.notes && <p className="mt-1 text-sm">“{b.notes}”</p>}
@@ -131,13 +132,27 @@ function OrderCard({ booking: b, today }: { booking: Booking; today: string }) {
       {photoPages.length > 0 && (
         <div className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Photo pages · A4, print at actual size</h3>
+            <h3 className="text-sm font-semibold">Photo pages · print at actual size (A4; photo strips on A5, borderless)</h3>
             {photoPages.length > 1 && (
               <PrintButton pages={photoPages} fileName={`${b.reference}-all-photo-pages.pdf`} label={`Download all ${photoPages.length} (1 PDF)`} primary />
             )}
           </div>
           <ul className="mt-2 flex flex-wrap gap-4">
             {photoPages.map((p, i) => {
+              if (p.kind === "strips") {
+                const dpis = p.sheet.strips.flatMap((s) => s.els.flatMap((e) => (e.kind === "photo" && e.photo ? [photoDpi(e.photo, e.w, e.h)] : [])));
+                const low = dpis.length ? Math.min(...dpis) : null;
+                return (
+                  <li key={p.id} className="flex w-48 flex-col gap-2 rounded-xl bg-paper-2 p-3">
+                    <StripSheetView sheet={p.sheet} px={60} />
+                    <p className="text-xs"><strong>Photo strips</strong> · A5 landscape · {photoCount(p)} photo{photoCount(p) === 1 ? "" : "s"} · cut at the marks</p>
+                    {low !== null && (
+                      <p className={`text-xs font-semibold ${dpiQuality(low) === "Low" ? "text-accent" : "text-[#3f5e41]"}`}>{dpiQuality(low)} · lowest {low} dpi</p>
+                    )}
+                    <PrintButton pages={[p]} fileName={`${b.reference}-page-${i + 1}-strips.pdf`} label="Download PDF" primary={photoPages.length === 1} />
+                  </li>
+                );
+              }
               const sheet = printSheet(p)!;
               const dpis = sheet.regions.flatMap((r) => (r.photo ? [photoDpi(r.photo, r.w, r.h)] : []));
               const low = dpis.length ? Math.min(...dpis) : null;

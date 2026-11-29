@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { formatRM, to12h } from "@/lib/data";
 import { layout } from "@/lib/collage";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
-import { orderPackages } from "@/lib/pricing";
+import { orderPackages, photoCount } from "@/lib/pricing";
 import { PHOTO_KEEP_DAYS, getBookings, getCafeMenu, getPhotoCleanupReport, getStudioCode } from "@/lib/store";
 import { siteFileSrc } from "@/lib/types";
 import { listTags, tagStats } from "@/lib/tags";
@@ -226,7 +226,8 @@ async function BookingList() {
                 {orderPackages(b.order).map(([p, q]) => <span key={p.id} className="block font-semibold">{q} × {p.name}</span>)}
                 {b.order.pages.map((p) =>
                   p.kind === "collage" ? `Photo collage (${p.collage.orientation}, ${layout(p.collage.root).leaves.length} sections)`
-                    : `Photo shapes (${p.sheet.orientation}, ${p.sheet.shapes.length} photos)`,
+                    : p.kind === "shapes" ? `Photo shapes (${p.sheet.orientation}, ${p.sheet.shapes.length} photos)`
+                    : `Photo strips (A5, ${photoCount(p)} photos)`,
                 ).join(", ") || "—"}
               </td>
               <td className="px-3 py-2">

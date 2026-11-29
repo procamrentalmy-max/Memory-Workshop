@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CollageView } from "@/components/CollageView";
-import { ShapesView } from "@/components/ShapesView";
+import { PageView, pageEditHref, pageLabel } from "@/components/PageView";
 import { ACTIVITIES, EXTRA_TIME_RULE, FREE_PERKS, PACKAGES, PRICING, formatRM } from "@/lib/data";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
 import { packagesTotal, peopleCount, photoCount } from "@/lib/pricing";
@@ -109,18 +108,21 @@ export function PackagesStep() {
             <ul className="mt-4 flex gap-4 overflow-x-auto pb-2">
               {order.pages.map((p) => (
                 <li key={p.id} className="w-36 shrink-0 rounded-xl border border-line bg-card p-2">
-                  {p.kind === "collage" ? <CollageView collage={p.collage} /> : <ShapesView sheet={p.sheet} />}
-                  <p className="mt-2 truncate text-sm font-semibold">{p.kind === "collage" ? "Photo collage" : "Photo shapes"}</p>
+                  <PageView page={p} />
+                  <p className="mt-2 truncate text-sm font-semibold">{pageLabel(p)}</p>
                   <p className="text-xs text-ink-soft">{photoCount(p)} photo{photoCount(p) === 1 ? "" : "s"}</p>
                   <div className="mt-1 flex gap-3 text-xs font-semibold">
-                    <Link href={p.kind === "collage" ? `/collage?edit=${p.id}` : `/collage?mode=shapes&edit=${p.id}`} className="text-ink hover:underline">Edit</Link>
+                    <Link href={pageEditHref(p)} className="text-ink hover:underline">Edit</Link>
                     <button type="button" onClick={() => remove(p.id)} className="text-accent hover:underline">Remove</button>
                   </div>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-2 text-xs text-ink-soft">Each photo sheet is an A4 photo print, {formatRM(PRICING.photoSheet)}.</p>
+          <p className="mt-2 text-xs text-ink-soft">
+            Each photo sheet is an A4 photo print, {formatRM(PRICING.photoSheet)}. Photo strips are 4 to an A5 print, {formatRM(PRICING.a5Print)} a sheet
+            (one sheet comes with the photobooth activity). <Link href="/strips" className="underline">Design photo strips</Link>
+          </p>
         </section>
 
         <ActionBar summary={<>Activities <strong className="ml-1 font-display text-xl">{formatRM(packagesTotal(order))}</strong> <span className="block text-xs text-paper/70">{people} {people === 1 ? "person" : "people"}</span></>}>

@@ -1,14 +1,17 @@
 "use client";
 
 import { EXTRA_TIME_RULE, PRICING, activityById, formatRM, to12h } from "@/lib/data";
-import { drinkPrice, includedSheets, orderPackages, orderTotals, photoCount } from "@/lib/pricing";
+import { pageLabel } from "@/components/PageView";
+import { drinkPrice, includedSheets, isStrips, orderPackages, orderTotals, photoCount } from "@/lib/pricing";
 import type { Order } from "@/lib/types";
 
 export function OrderSummary({ order, children }: { order: Order; children?: React.ReactNode }) {
   const t = orderTotals(order);
   const drinkLines = Object.entries(order.drinks).filter(([, q]) => q > 0);
   const packages = orderPackages(order);
-  const included = Math.min(order.pages.length, includedSheets(order));
+  const strips = order.pages.filter(isStrips).length;
+  const a4 = order.pages.length - strips;
+  const included = Math.min(a4, includedSheets(order));
   return (
     <div className="relative rounded-2xl bg-card p-6 shadow-sm">
       <span className="washi -top-2 left-8 -rotate-3" style={{ ["--tape" as string]: "#7d9a7e" }} />
@@ -41,12 +44,15 @@ export function OrderSummary({ order, children }: { order: Order; children?: Rea
             </div>
             <ul className="text-xs text-ink-soft">
               {order.pages.map((p) => (
-                <li key={p.id}>{p.kind === "collage" ? "Photo collage" : "Photo shapes"} · {photoCount(p)} photo{photoCount(p) === 1 ? "" : "s"}</li>
+                <li key={p.id}>{pageLabel(p)} · {photoCount(p)} photo{photoCount(p) === 1 ? "" : "s"}</li>
               ))}
-              <li>
-                {included ? `${included} included, ` : ""}
-                {order.pages.length - included} at {formatRM(PRICING.photoSheet)} each
-              </li>
+              {a4 > 0 && (
+                <li>
+                  {included ? `${included} included, ` : ""}
+                  {a4 - included} A4 at {formatRM(PRICING.photoSheet)} each
+                </li>
+              )}
+              {strips > 0 && <li>{strips} photo strips sheet{strips === 1 ? "" : "s"} at {formatRM(PRICING.a5Print)} (one comes with each photobooth activity; we take it off at the counter)</li>}
             </ul>
           </div>
         )}

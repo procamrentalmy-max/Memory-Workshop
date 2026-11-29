@@ -4,12 +4,14 @@ import { useEffect } from "react";
 import { collagePhotos, type CollageNode } from "@/lib/collage";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
 import type { PhotoShape } from "@/lib/shapes";
+import { stripPhotos, type StripSheet } from "@/lib/strips";
 import { getOrder } from "./orderStore";
 import { releasePhotos } from "./photos";
 
 // Unfinished work kept in this browser.
 export const COLLAGE_DRAFT_KEY = "pm-collage-v1"; // photo collage (split the page)
 export const SHAPES_DRAFT_KEY = "pm-shapes-v1"; // photo shapes
+export const STRIPS_DRAFT_KEY = "pm-strips-v1"; // photo strips
 
 function read<T>(key: string): T | null {
   try {
@@ -43,9 +45,19 @@ export function photoDraftStarted(mode: "split" | "shapes"): boolean {
   return Array.isArray(shapes) && shapes.length > 0;
 }
 
-/** Photos on all unsaved work in this browser: the photo collage and photo shapes pages. */
+/** Photos on the unfinished photo strips. */
+function stripDraftFiles(): string[] {
+  const d = read<{ sheet?: StripSheet }>(STRIPS_DRAFT_KEY);
+  try {
+    return Array.isArray(d?.sheet?.strips) ? stripPhotos(d.sheet).map((f) => f.file) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Photos on all unsaved work in this browser: the photo collage, photo shapes and photo strips pages. */
 export function draftPhotoFiles(): string[] {
-  return [...photoDraftFiles("split"), ...photoDraftFiles("shapes")];
+  return [...photoDraftFiles("split"), ...photoDraftFiles("shapes"), ...stripDraftFiles()];
 }
 
 /** Every photo this device still uses: its order and its unfinished pages. */

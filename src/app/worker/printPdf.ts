@@ -2,14 +2,19 @@
 
 import { photoPlacement, printSheet } from "@/lib/printing";
 import type { Pt } from "@/lib/shapes";
+import { STRIP_MM, STRIP_SHEET_MM } from "@/lib/strips";
 import type { OrderPage } from "@/lib/types";
 
 const PT_PER_MM = 72 / 25.4;
 const FULL: Pt[] = [[0, 0], [100, 0], [100, 100], [0, 100]];
 
+const STRIP_DPI = 400;
+
 /**
- * Builds a print-ready PDF: one exact-size A4 page per photo page. Each photo is the customer's original
- * JPEG, embedded as it is (never resized or recompressed), cut to its section or shape.
+ * Builds a print-ready PDF: one exact-size page per photo page. Collages and shapes are A4, and each photo is
+ * the customer's original JPEG, embedded as it is (never resized or recompressed), cut to its section or shape.
+ * Photo strips are an A5 (landscape) with the four strips side by side, each drawn at 400 dpi with its
+ * stickers and text, plus small cut marks between the strips at the top and bottom edges.
  */
 export async function buildPrintPdf(pages: OrderPage[], title: string): Promise<Uint8Array> {
   const { PDFDocument, pushGraphicsState, popGraphicsState, moveTo, lineTo, closePath, clip, endPath } = await import("pdf-lib");
@@ -31,6 +36,25 @@ export async function buildPrintPdf(pages: OrderPage[], title: string): Promise<
   };
 
   for (const p of pages) {
+    if (p.kind === "strips") {
+      const { renderStrip } = await import("../strips/render");
+      const page = pdf.addPage([STRIP_SHEET_MM.w * PT_PER_MM, STRIP_SHEET_MM.h * PT_PER_MM]);
+      for (const [i, strip] of p.sheet.strips.entries()) {
+        const canvas = await renderStrip(strip, STRIP_DPI / 25.4);
+        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.95));
+        if (!blob) throw new Error("A strip couldn't be drawn. Please try again.");
+        const img = await pdf.embedJpg(await blob.arrayBuffer());
+        page.drawImage(img, { x: i * STRIP_MM.w * PT_PER_MM, y: 0, width: STRIP_MM.w * PT_PER_MM, height: STRIP_MM.h * PT_PER_MM });
+      }
+      const { rgb } = await import("pdf-lib");
+      for (let i = 1; i < p.sheet.strips.length; i++) {
+        const x = i * STRIP_MM.w * PT_PER_MM;
+        for (const [y0, y1] of [[0, 2.5], [STRIP_MM.h - 2.5, STRIP_MM.h]]) {
+          page.drawLine({ start: { x, y: y0 * PT_PER_MM }, end: { x, y: y1 * PT_PER_MM }, thickness: 0.4, color: rgb(0.55, 0.55, 0.55) });
+        }
+      }
+      continue;
+    }
     const sheet = printSheet(p);
     if (!sheet) continue;
     const page = pdf.addPage([sheet.wMm * PT_PER_MM, sheet.hMm * PT_PER_MM]);

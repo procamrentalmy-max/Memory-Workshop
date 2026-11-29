@@ -85,6 +85,9 @@ export function CollageEditor() {
           </button>
         ))}
       </nav>
+      <p className="-mt-2 mb-5 text-sm">
+        Doing the photobooth? <Link href="/strips" className="font-semibold text-accent underline">Design your photo strips →</Link>
+      </p>
       {studio && (
         <p className="mb-4 rounded-xl bg-sage/15 px-4 py-3 text-sm" role="status">
           <strong>You&apos;re at the studio.</strong> Make your photo pages, add them to your order, then send them to print.

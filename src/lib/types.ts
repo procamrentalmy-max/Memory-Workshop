@@ -1,5 +1,6 @@
 import type { Collage } from "./collage";
 import type { ShapeSheet } from "./shapes";
+import type { StripSheet } from "./strips";
 
 /** Public link to a website file such as the café menu PDF. */
 export const siteFileSrc = (file: string) =>
@@ -21,10 +22,11 @@ export type PhotoFill = {
   y: number;
 };
 
-/** A photo page: one printed A4 sheet. */
+/** A photo page: one printed sheet (A4, or A5 for photo strips). */
 export type OrderPage =
   | { kind: "collage"; id: string; collage: Collage } // an A4 sheet split into photo sections (see lib/collage.ts)
-  | { kind: "shapes"; id: string; sheet: ShapeSheet }; // photos in shapes drawn on a blank A4 (see lib/shapes.ts)
+  | { kind: "shapes"; id: string; sheet: ShapeSheet } // photos in shapes drawn on a blank A4 (see lib/shapes.ts)
+  | { kind: "strips"; id: string; sheet: StripSheet }; // 4 photobooth strips on an A5 (see lib/strips.ts)
 
 export type Order = {
   packages?: Record<string, number>; // package id -> how many people take it

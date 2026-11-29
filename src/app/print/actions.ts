@@ -1,8 +1,7 @@
 "use server";
 
 import { formatPhone, getSession } from "@/lib/accounts";
-import { PRICING } from "@/lib/data";
-import { photoCount } from "@/lib/pricing";
+import { pagesPrice, photoCount } from "@/lib/pricing";
 import { cleanPhotoPage } from "@/lib/sanitise";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
 import { addWalkIn, getStudioCode, missingPhotos } from "@/lib/store";
@@ -41,14 +40,14 @@ export async function sendToPrint(_prev: PrintState, formData: FormData): Promis
     if ((await missingPhotos(orderPhotoFiles(order))).length) {
       return { status: "error", message: "One of your photos couldn't be found. Please add it again, then send to print." };
     }
-    // Every sheet at the extra-sheet price; staff take off the sheets included in their packages at the counter.
-    const prints = pages.length * PRICING.photoSheet;
+    // Every sheet at its print price; staff take off what's included in their activities at the counter.
+    const prints = pagesPrice(pages);
     const session = await getSession().catch(() => null);
     const reference = await addWalkIn({
       name, tableLabel: table, order, totals: { session: 0, pages: prints, drinks: 0, total: prints },
       customerId: session?.customer.id, phone: session ? formatPhone(session.customer.phone) : undefined,
     });
-    return { status: "success", reference, name, total: prints, photos: orderPhotoFiles(order).length, sentIds: pages.map((p) => p.id) };
+    return { status: "success", reference, name, total: prints, photos: new Set(orderPhotoFiles(order)).size, sentIds: pages.map((p) => p.id) };
   } catch (e) {
     console.error(e);
     return { status: "error", message: "We couldn't send your pages. Please try again, or ask our staff." };
