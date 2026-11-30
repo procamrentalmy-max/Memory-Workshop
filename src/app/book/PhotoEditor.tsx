@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FilterPicker } from "@/components/FilterPicker";
 import { PhotoImg, clampFill } from "@/components/PhotoImg";
 import { dpiQuality, photoDpi } from "@/lib/printing";
 import { clipPath, svgPoints, type Pt } from "@/lib/shapes";
@@ -58,7 +59,7 @@ export function PhotoEditor({ aspect, fill, label = "Photo frame", mask, printMm
     try {
       const uploaded = await uploadPhoto(file);
       uploads.current.push(uploaded.file);
-      setDraft(uploaded);
+      setDraft((d) => (d?.filter ? { ...uploaded, filter: d.filter } : uploaded));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -184,6 +185,16 @@ export function PhotoEditor({ aspect, fill, label = "Photo frame", mask, printMm
                 onChange={(e) => setDraft(clampFill({ ...draft, zoom: Number(e.target.value) }))}
                 className="flex-1 accent-[var(--accent)]" aria-label="Zoom" />
             </label>
+            <div className="mt-3">
+              <p className="mb-1 text-sm font-semibold">Filter</p>
+              <FilterPicker file={draft.file} value={draft.filter}
+                onChange={(f) => setDraft((d) => {
+                  if (!d) return d;
+                  const { filter: _old, ...rest } = d;
+                  void _old;
+                  return f ? { ...rest, filter: f } : rest;
+                })} />
+            </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex gap-2 text-sm font-semibold">
                 <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="rounded-full border border-line px-3 py-1.5 hover:border-ink">Change photo</button>

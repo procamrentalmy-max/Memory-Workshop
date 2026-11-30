@@ -11,7 +11,9 @@ import {
   type FontId, type LayoutId, type PatternId, type Strip, type StripBg, type StripElement, type StripPhoto, type StripSheet, type StripText,
 } from "@/lib/strips";
 import { decorationById } from "@/lib/stripDecor";
+import type { FilterId } from "@/lib/filters";
 import type { Order, PhotoFill } from "@/lib/types";
+import { FilterPicker } from "@/components/FilterPicker";
 import { PhotoEditor } from "../book/PhotoEditor";
 import { STRIPS_DRAFT_KEY, releaseUnusedPhotos, usePhotoCleanup } from "../book/devicePhotos";
 import { newId, setOrder, useOrder } from "../book/orderStore";
@@ -333,6 +335,7 @@ function Editor({ order, editId }: { order: Order; editId: string | null }) {
         <section className="rounded-2xl bg-card p-3 shadow-sm sm:p-4">
           {tab === "photos" && (
             <PhotosTab strip={strip} busy={busy} onAddPhotos={addPhotos}
+              onFilter={(f) => setStrip((s) => ({ ...s, els: s.els.map((e) => (e.kind === "photo" && e.photo ? { ...e, photo: withFilter(e.photo, f) } : e)) }))}
               onLayout={(id) => setStrip((s) => applyLayout(s, id))}
               onFrameStyle={(style) => setStrip((s) => ({ ...s, els: s.els.map((e) => (e.kind === "photo" ? { ...withoutBorder(e), ...style } : e)) }))}
               onAddFrame={() => addElement({ kind: "photo", id: newElId(), x: STRIP_MM.w / 2, y: STRIP_MM.h / 2, w: 30, h: 24, rot: 0, radius: 0 })} />
@@ -405,6 +408,12 @@ function Editor({ order, editId }: { order: Order; editId: string | null }) {
     </div>
   );
 }
+
+const withFilter = (p: PhotoFill, f: FilterId | undefined): PhotoFill => {
+  const { filter: _old, ...rest } = p;
+  void _old;
+  return f ? { ...rest, filter: f } : rest;
+};
 
 const withoutBorder = (e: StripPhoto): StripPhoto => {
   const { border: _b, ...rest } = e;
@@ -668,15 +677,24 @@ function PhotoQuality({ el }: { el: StripPhoto }) {
   return <p className={`mt-2 text-xs font-semibold ${q === "Low" ? "text-accent" : "text-[#3f5e41]"}`}>Print quality: {q}{q === "Low" ? " (this photo is small; it may look soft)" : ""}</p>;
 }
 
-function PhotosTab({ strip, busy, onAddPhotos, onLayout, onFrameStyle, onAddFrame }: {
-  strip: Strip; busy: string; onAddPhotos: (f: FileList | null) => void; onLayout: (id: LayoutId) => void;
+function PhotosTab({ strip, busy, onAddPhotos, onFilter, onLayout, onFrameStyle, onAddFrame }: {
+  strip: Strip; busy: string; onAddPhotos: (f: FileList | null) => void; onFilter: (f: FilterId | undefined) => void; onLayout: (id: LayoutId) => void;
   onFrameStyle: (s: Partial<StripPhoto>) => void; onAddFrame: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const frames = strip.els.filter((e): e is StripPhoto => e.kind === "photo");
   const style = frames[0];
+  const filled = frames.filter((f) => f.photo).sort((a, b) => a.y - b.y);
+  const common = filled.every((f) => f.photo!.filter === filled[0]?.photo!.filter) ? filled[0]?.photo!.filter : undefined;
   return (
     <div className="space-y-4">
+      {filled.length > 0 && (
+        <div>
+          <h3 className="mb-1 text-xs font-semibold">Filter for every photo on this strip</h3>
+          <FilterPicker file={filled[0].photo!.file} value={common} onChange={onFilter} />
+          <p className="mt-1 text-[11px] text-ink-soft">To give one photo its own filter, tap it on the strip, then &ldquo;Change / crop photo&rdquo;.</p>
+        </div>
+      )}
       <div>
         <button type="button" onClick={() => input.current?.click()} disabled={!!busy} className="btn btn-primary w-full !py-2 text-sm disabled:opacity-60">
           {busy || "＋ Add photos"}

@@ -1,4 +1,5 @@
 import type { Collage } from "./collage";
+import type { FilterId } from "./filters";
 import type { ShapeSheet } from "./shapes";
 import type { StripSheet } from "./strips";
 
@@ -20,6 +21,7 @@ export type PhotoFill = {
   zoom: number;
   x: number;
   y: number;
+  filter?: FilterId; // a photo filter (see lib/filters.ts); none = the original colours
 };
 
 /** A photo page: one printed sheet (A4, or A5 for photo strips). */

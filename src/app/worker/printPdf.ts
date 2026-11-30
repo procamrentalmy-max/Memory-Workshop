@@ -3,6 +3,7 @@
 import { photoPlacement, printSheet } from "@/lib/printing";
 import type { Pt } from "@/lib/shapes";
 import { STRIP_MM, STRIP_SHEET_MM } from "@/lib/strips";
+import type { FilterId } from "@/lib/filters";
 import type { OrderPage } from "@/lib/types";
 
 const PT_PER_MM = 72 / 25.4;
@@ -12,7 +13,8 @@ const STRIP_DPI = 400;
 
 /**
  * Builds a print-ready PDF: one exact-size page per photo page. Collages and shapes are A4, and each photo is
- * the customer's original JPEG, embedded as it is (never resized or recompressed), cut to its section or shape.
+ * the customer's original JPEG, embedded as it is (never resized or recompressed), cut to its section or shape;
+ * a photo with a filter is drawn at full size with the filter on and saved as a high-quality JPEG.
  * Photo strips are an A5 (landscape) with the four strips side by side, each drawn at 400 dpi with its
  * stickers and text, plus small cut marks between the strips at the top and bottom edges.
  */
@@ -24,15 +26,24 @@ export async function buildPrintPdf(pages: OrderPage[], title: string): Promise<
 
   type Embedded = Awaited<ReturnType<typeof pdf.embedJpg>>;
   const images = new Map<string, Promise<Embedded>>();
-  const image = (file: string) => {
-    if (!images.has(file)) {
-      images.set(file, (async () => {
+  /** The customer's original JPEG, or (with a filter) the full-size photo with the filter on, as a high-quality JPEG. */
+  const image = (file: string, filter?: FilterId) => {
+    const key = `${file}|${filter ?? ""}`;
+    if (!images.has(key)) {
+      images.set(key, (async () => {
+        if (filter) {
+          const { printPhoto } = await import("@/components/filteredPhotos");
+          const canvas = await printPhoto(file, filter);
+          const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.95));
+          if (!blob) throw new Error("A filtered photo couldn't be made. Please try again.");
+          return pdf.embedJpg(await blob.arrayBuffer());
+        }
         const res = await fetch(`/api/photos/${file}`);
         if (!res.ok) throw new Error("A photo couldn't be loaded. It may already have been deleted.");
         return pdf.embedJpg(await res.arrayBuffer());
       })());
     }
-    return images.get(file)!;
+    return images.get(key)!;
   };
 
   for (const p of pages) {
@@ -62,7 +73,7 @@ export async function buildPrintPdf(pages: OrderPage[], title: string): Promise<
     const at = (xMm: number, yMm: number): [number, number] => [xMm * PT_PER_MM, (sheet.hMm - yMm) * PT_PER_MM];
     for (const r of sheet.regions) {
       if (!r.photo) continue;
-      const img = await image(r.photo.file);
+      const img = await image(r.photo.file, r.photo.filter);
       const outline = r.outline ?? FULL;
       const point = ([x, y]: Pt) => at(r.x + (x / 100) * r.w, r.y + (y / 100) * r.h);
       page.pushOperators(

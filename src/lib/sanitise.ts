@@ -5,6 +5,7 @@ import {
   BG_ID_RE, FONT_IDS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PATTERN_IDS, STICKER_SRC_RE, STRIPS_PER_SHEET, STRIP_MM, isColour,
   type FontId, type PatternId, type Strip, type StripBg, type StripElement,
 } from "./strips";
+import { FILTER_IDS, type FilterId } from "./filters";
 import { PHOTO_FILE_RE, type OrderPage, type PhotoFill } from "./types";
 
 export const num = (v: unknown, lo: number, hi: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
@@ -16,7 +17,8 @@ export function cleanFill(raw: unknown): PhotoFill | null {
   const w = Math.round(num(f.w, 0, 20000));
   const h = Math.round(num(f.h, 0, 20000));
   if (!w || !h) return null;
-  return { file: f.file, w, h, zoom: num(f.zoom, 1, 4), x: num(f.x, 0, 100), y: num(f.y, 0, 100) };
+  const filter = typeof f.filter === "string" && FILTER_IDS.includes(f.filter) ? { filter: f.filter as FilterId } : {};
+  return { file: f.file, w, h, zoom: num(f.zoom, 1, 4), x: num(f.x, 0, 100), y: num(f.y, 0, 100), ...filter };
 }
 
 /** Rebuilds a collage layout from trusted values only (bounded size and depth). */

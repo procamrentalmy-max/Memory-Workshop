@@ -1,6 +1,7 @@
 // Draws photo strips on a canvas: the same code draws the editor's preview, the thumbnails and the print
 // file, so what customers see is exactly what prints. Sizes are in mm; `k` is pixels per mm.
-import { photoSrc } from "@/components/PhotoImg";
+import { originalPhoto, printPhoto, screenPhoto } from "@/components/filteredPhotos";
+import type { FilterId } from "@/lib/filters";
 import { photoPlacement } from "@/lib/printing";
 import { decorationById, decorationSvg } from "@/lib/stripDecor";
 import { STRIP_MM, backgroundSrc, type FontId, type Strip, type StripBg, type StripElement, type StripText } from "@/lib/strips";
@@ -110,36 +111,15 @@ function stickerImage(src: string, c: string | undefined, px: number, onReady?: 
   }, onReady);
 }
 
-/**
- * Loads a customer photo through fetch (photos are served from the storage service on another address), so
- * canvases that draw it can still be saved as the print file.
- */
-async function loadPhoto(file: string) {
-  const res = await fetch(photoSrc(file));
-  if (!res.ok) throw new Error("photo missing");
-  const url = URL.createObjectURL(await res.blob());
-  try {
-    return await loadImage(url);
-  } finally {
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-}
-
-/** Customer photos: the full original for printing, or a copy at most 1200 px for the screen (fast to redraw while dragging). */
-function photoImage(file: string, full: boolean, onReady?: () => void) {
-  if (full) return image(`p|${file}`, () => loadPhoto(file), onReady);
-  return image(`pv|${file}`, async () => {
-    const img = await loadPhoto(file);
-    const s = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
-    if (s === 1) return img;
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.naturalWidth * s);
-    c.height = Math.round(img.naturalHeight * s);
-    const ctx = c.getContext("2d")!;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    return c;
-  }, onReady);
+/** Customer photos (with their filter): the full original for printing, or a copy at most 1200 px for the screen. */
+function photoImage(file: string, filter: FilterId | undefined, full: boolean, onReady?: () => void) {
+  if (!full) return image(`pv|${file}|${filter ?? ""}`, () => screenPhoto(file, filter), onReady);
+  const key = `p|${file}|${filter ?? ""}`;
+  const img = image(key, () => (filter ? printPhoto(file, filter) : originalPhoto(file)), onReady);
+  // Full-size photos are large: keep only the last few.
+  const big = [...images.keys()].filter((k) => k.startsWith("p|"));
+  for (const k of big.slice(0, Math.max(0, big.length - 6))) if (k !== key) images.delete(k);
+  return img;
 }
 
 /* ───────────── drawing ───────────── */
@@ -211,7 +191,7 @@ function drawElement(ctx: CanvasRenderingContext2D, el: StripElement, k: number,
     roundRect(ctx, -w / 2, -h / 2, w, h, el.radius * k);
     ctx.save();
     ctx.clip();
-    const img = el.photo ? photoImage(el.photo.file, !!opts.fullPhotos, opts.onAssetLoad) : null;
+    const img = el.photo ? photoImage(el.photo.file, el.photo.filter, !!opts.fullPhotos, opts.onAssetLoad) : null;
     if (el.photo && img) {
       const pl = photoPlacement(el.photo, el.w, el.h);
       ctx.drawImage(img, -w / 2 + pl.left * k, -h / 2 + pl.top * k, pl.width * k, pl.height * k);
@@ -267,7 +247,7 @@ export async function prepareStrip(strip: Strip, k: number) {
   await loadFonts(strip.els.flatMap((e) => (e.kind === "text" ? [e.font as FontId] : [])));
   await Promise.all(
     strip.els.map((el) => {
-      if (el.kind === "photo" && el.photo) return new Promise<void>((r) => { if (photoImage(el.photo!.file, true, () => r()) !== undefined) r(); });
+      if (el.kind === "photo" && el.photo) return new Promise<void>((r) => { if (photoImage(el.photo!.file, el.photo!.filter, true, () => r()) !== undefined) r(); });
       if (el.kind === "sticker") return new Promise<void>((r) => { if (stickerImage(el.src, el.c, el.w * k, () => r()) !== undefined) r(); });
       return null;
     }),
@@ -277,7 +257,7 @@ export async function prepareStrip(strip: Strip, k: number) {
     await new Promise<void>((r) => { if (backgroundImage(id, () => r()) !== undefined) r(); });
     // A picture deleted on the admin page prints as its plain background colour.
   }
-  const missing = strip.els.filter((el) => el.kind === "photo" && el.photo && !images.get(`p|${el.photo.file}`)?.img);
+  const missing = strip.els.filter((el) => el.kind === "photo" && el.photo && !images.get(`p|${el.photo.file}|${el.photo.filter ?? ""}`)?.img);
   if (missing.length) throw new Error("A photo couldn't be loaded. It may already have been deleted.");
 }
 
