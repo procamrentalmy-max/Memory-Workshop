@@ -78,7 +78,7 @@ async function insertWithReference(row: Record<string, unknown>): Promise<string
 }
 
 /** An in-store customer sends photo pages to print. No booking: they pay at the counter. */
-export async function addWalkIn(w: { name: string; tableLabel: string; order: Order; totals: Booking["totals"]; customerId?: string; phone?: string }): Promise<string> {
+export async function addWalkIn(w: { name: string; tableLabel: string; order: Order; totals: Booking["totals"]; customerId?: string; phone?: string; visitId?: string }): Promise<string> {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
   const get = (t: string) => parts.find((p) => p.type === t)!.value;
   return insertWithReference({
@@ -96,6 +96,7 @@ export async function addWalkIn(w: { name: string; tableLabel: string; order: Or
     walk_in: true,
     table_label: w.tableLabel || null,
     customer_id: w.customerId ?? null,
+    visit_id: w.visitId ?? null,
   });
 }
 

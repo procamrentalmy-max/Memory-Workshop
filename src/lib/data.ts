@@ -10,14 +10,16 @@ export const STUDIO = {
 };
 
 export const PRICING = {
-  extraHalfHour: 7, // RM per 30 minutes of studio time (stationery and free-flow papers)
-  jewelleryAccess: 4, // RM on top of each 30 minutes of studio time for jewellery making (RM11 in total)
-  premiumPaper: [0.5, 1] as const, // RM per A4 sheet of premium paper during studio time
-  graceMinutes: 0, // no grace period: staff let customers know when their time is up
+  extraHalfHour: 7, // RM per 30 minutes after the Full Memory Package's hour
+  jewelleryAccess: 4, // (Option B) RM on top of studio time for jewellery making
+  premiumPaper: [0, 0] as const, // all papers are free-flow, premium included
+  graceMinutes: 15, // a new half hour is charged only once they're more than 15 minutes into it
   receiptPhoto: 3, // RM, a walk-in receipt photo print
-  photoSheet: 2.8, // RM per extra A4 photo sheet (an A4 photo print), beyond those in the packages
-  a5Print: 1.8, // RM, a single A5 photo print
-  a4Print: 2.8, // RM, a single A4 photo print
+  photoSheet: 3.3, // RM per A4 photo sheet (an A4 photo print)
+  a5Print: 1.8, // RM, a single A5 photo print (or a photo strips sheet)
+  a4Print: 3.3, // RM, a single A4 photo print
+  stickerA5: 4, // RM, sticker printing on an A5 sheet
+  stickerA4: 7, // RM, sticker printing on an A4 sheet
   a4Colour: 1.5, // RM, an A4 colour print on plain paper
   a4Mono: 0.5, // RM, an A4 black & white print on plain paper
   currency: "RM",
@@ -69,10 +71,39 @@ export const activityById = (id: string) => ACTIVITIES.find((a) => a.id === id);
 /** Packages include 1 hour (used for calendar invites and, later, seating). */
 export const SESSION_HOURS = 1;
 
+/* ───────────── Option C: timed visits ───────────── */
+
+/** How a visit is charged. Staff choose it when they check the customer in. */
+export type VisitKind = "package" | "scrapbook" | "jewellery";
+export const FULL_MEMORY_PACKAGE = {
+  name: "Full Memory Package",
+  price: 32,
+  minutes: 60,
+  includes: ["1 hour of studio time", "A badge", "An accordion booklet", "2 NFC tags", "A magnet", "1 A5 sticker print", "1 A5 photo print"],
+};
+/** Studio time without the package: per half hour, or per hour (two half hours). */
+export const TIME_RATES: Record<Exclude<VisitKind, "package">, { name: string; halfHour: number; hour: number }> = {
+  scrapbook: { name: "Scrapbook time", halfHour: 9, hour: 16 },
+  jewellery: { name: "Jewellery making", halfHour: 11, hour: 19 },
+};
+export const VISIT_KINDS: { id: VisitKind; name: string; short: string }[] = [
+  { id: "package", name: "Full Memory Package", short: "Package" },
+  { id: "scrapbook", name: "Scrapbook time", short: "Scrapbook" },
+  { id: "jewellery", name: "Jewellery making", short: "Jewellery" },
+];
+/** Two photobooth rooms, booked by the quarter hour. */
+export const PHOTOBOOTH = {
+  rooms: [1, 2] as const,
+  options: [{ minutes: 15, price: 10 }, { minutes: 30, price: 20 }] as const,
+  open: { from: "10:00", to: "22:00", closedDays: [1] as number[] }, // closed on Mondays (0 = Sunday)
+};
+export const boothPrice = (minutes: number) => PHOTOBOOTH.options.find((o) => o.minutes === minutes)?.price ?? 0;
+export const TIME_RULE = `Scrapbook time is RM${TIME_RATES.scrapbook.halfHour} per half hour or RM${TIME_RATES.scrapbook.hour} per hour; jewellery making RM${TIME_RATES.jewellery.halfHour} per half hour or RM${TIME_RATES.jewellery.hour} per hour. The Full Memory Package (RM${FULL_MEMORY_PACKAGE.price}) includes the first hour, then RM${PRICING.extraHalfHour} per half hour. Photobooth time is taken off, and a new half hour starts counting only after ${PRICING.graceMinutes} minutes.`;
+
 /** Extra time, in plain words. */
 export const EXTRA_TIME_RULE = `Studio access (stationery and free-flow papers) comes with scrapbook making. For any other activity, or for more time, studio time is RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery making). There's no grace period, so we'll let you know when your time is up.`;
 /** Papers during studio time. */
-export const PAPER_RULE = `Papers are free-flow during studio time, including colourful card papers. Premium papers are RM${PRICING.premiumPaper[0].toFixed(2)}–${PRICING.premiumPaper[1].toFixed(2)} per A4 sheet.`;
+export const PAPER_RULE = "All papers are free-flow during your visit, including colourful card papers and premium papers.";
 
 /** Seating capacity. Set once the studio layout is known; null = no limit enforced yet. */
 export const SEATING: { seats: number | null } = { seats: null };
@@ -131,7 +162,7 @@ export const NFC_STORAGE_RULE = "NFC making includes 2 months of free storage fo
 export const FREE_SUPPLIES: { group: string; items: string[] }[] = [
   { group: "Cutters & tapes", items: ["Shaped cutters and corner punches", "Washi and decorative tapes", "Stamps and gel pens", "Themed sticker sheets"] },
   { group: "Ribbons & accessories", items: ["Ribbons in every colour", "Embellishments and accessories", "Glue, scissors and the basics"] },
-  { group: "Papers", items: ["Free-flow papers", "Colourful card papers", "Premium papers RM0.50–1.00 per A4 sheet"] },
+  { group: "Papers", items: ["Free-flow papers", "Colourful card papers", "Premium papers, free too"] },
 ];
 
 /** Free in every visit (shown as perks). */
@@ -139,8 +170,8 @@ export const FREE_PERKS = "Every visit comes with free-flow water and a free pas
 
 /** Badges and keychains. */
 export const BADGES: Product[] = [
-  { name: "Badge", price: 2 },
-  { name: "Keychain", price: 1, note: "RM0.60 with any badge" },
+  { name: "Badge", price: 3 },
+  { name: "Keychain or magnet", price: 1, note: "RM0.60 with any badge" },
 ];
 
 /** NFC tags, priced by what they play, on top of the badge, keychain or magnet. */
@@ -163,7 +194,8 @@ export const SHOP: { group: string; blurb: string; items: Product[] }[] = [
       { name: "A4 colour print (plain paper)", price: PRICING.a4Colour },
       { name: "A4 black & white print (plain paper)", price: PRICING.a4Mono },
       { name: "Receipt photo print (walk in, no booking)", price: PRICING.receiptPhoto },
-      { name: "Premium paper (per A4 sheet)", price: PRICING.premiumPaper[0], maxPrice: PRICING.premiumPaper[1] },
+      { name: "Sticker printing, A5 sheet", price: PRICING.stickerA5 },
+      { name: "Sticker printing, A4 sheet", price: PRICING.stickerA4 },
       { name: "15-page scrapbook", price: 15 },
       { name: "30-page scrapbook", price: 20 },
       { name: "2 extra scrapbook pages", price: 1 },

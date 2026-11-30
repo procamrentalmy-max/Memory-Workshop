@@ -9,13 +9,11 @@ import { pagesPrice, photoCount } from "@/lib/pricing";
 import { notePhotos, releaseUnusedPhotos } from "../book/devicePhotos";
 import { setOrder, useOrder } from "../book/orderStore";
 import { sendToPrint, type PrintState } from "./actions";
-import { useStudioCode } from "./studioMode";
 
-const isPhotoPage = (kind: string) => kind === "collage" || kind === "shapes" || kind === "strips";
+const isPhotoPage = (kind: string) => kind === "collage" || kind === "shapes" || kind === "strips" || kind === "stickers";
 
 export function PrintOrder() {
   const order = useOrder();
-  const code = useStudioCode();
   const [state, action, pending] = useActionState<PrintState, FormData>(sendToPrint, { status: "idle" });
 
   // Once sent, those pages leave this device's order (their photos now belong to the studio's print order).
@@ -37,27 +35,20 @@ export function PrintOrder() {
         <p className="mt-4 text-sm text-ink-soft">Your order number</p>
         <p className="font-mono text-3xl font-bold tracking-wider">{state.reference}</p>
         <p className="mt-4 text-sm">
-          A4 sheets are {formatRM(PRICING.photoSheet)} each and photo strips {formatRM(PRICING.a5Print)} a sheet; anything included in your
-          activity is taken off. Pay at the counter when you leave.
+          Your prints are added to your visit bill (prints that come with the Full Memory Package are taken off). You&apos;ll see it all
+          when you tap &ldquo;I&apos;m leaving&rdquo; on your page, and pay at the counter.
         </p>
         <p className="mt-2 text-xs text-ink-soft">Your photos are deleted once you&apos;ve paid.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Link href="/collage" className="btn btn-primary">Make another photo page</Link>
-          <Link href="/strips" className="btn btn-ghost">Design photo strips</Link>
+          <Link href="/strips" className="btn btn-primary">Photo strips</Link>
+          <Link href="/collage" className="btn btn-ghost">A4 photo prints</Link>
+          <Link href="/stickers" className="btn btn-ghost">Stickers</Link>
+          <Link href="/me" className="btn btn-ghost">My visit</Link>
         </div>
       </div>
     );
   }
 
-  if (!code) {
-    return (
-      <div className="mt-6 rounded-2xl bg-card p-6 shadow-sm">
-        <p className="font-semibold">Sending to print is for customers at the studio.</p>
-        <p className="mt-1 text-ink-soft">At the studio? Scan the QR code on your table to start. Planning a visit? Add your pages and book a time.</p>
-        <Link href="/book" className="btn btn-primary mt-4">Book a visit</Link>
-      </div>
-    );
-  }
 
   const pages = order.pages.filter((p) => isPhotoPage(p.kind));
   const photos = pages.reduce((sum, p) => sum + photoCount(p), 0);
@@ -84,7 +75,6 @@ export function PrintOrder() {
 
   return (
     <form action={action} className="mt-6 space-y-6">
-      <input type="hidden" name="code" value={code} />
       <input type="hidden" name="pages" value={JSON.stringify(pages)} />
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {pages.map((p) => (
@@ -119,8 +109,8 @@ export function PrintOrder() {
         </div>
         <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
           <span className="text-sm text-ink-soft">
-            A4 sheets {formatRM(PRICING.photoSheet)}, photo strips {formatRM(PRICING.a5Print)} a sheet ({formatRM(pagesPrice(pages))} in all), paid at the
-            counter. One strips sheet comes with the photobooth activity.
+            A4 photo {formatRM(PRICING.photoSheet)}, photo strips {formatRM(PRICING.a5Print)}, stickers {formatRM(PRICING.stickerA5)} (A5) or{" "}
+            {formatRM(PRICING.stickerA4)} (A4): {formatRM(pagesPrice(pages))} in all, added to your visit bill.
           </span>
           <span className="shrink-0 font-display text-2xl font-semibold">{pages.length} sheet{pages.length === 1 ? "" : "s"} · {photos} photo{photos === 1 ? "" : "s"}</span>
         </div>

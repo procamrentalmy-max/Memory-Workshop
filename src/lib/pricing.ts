@@ -22,13 +22,21 @@ export const includedSheets = (order: Pick<Order, "packages">) => orderPackages(
 /** Different photos on a photo page (a photo copied onto several strips counts once). */
 export const photoCount = (p: OrderPage) => new Set(pagePhotos(p).map((f) => f.file)).size;
 
-/** Photo strips are an A5 photo print; collages and shapes are A4. */
+/** Photo strips are an A5 photo print; collages and shapes are A4; sticker sheets are A5 or A4 sticker printing. */
 export const isStrips = (p: Pick<OrderPage, "kind">) => p.kind === "strips";
+export const isA4Photo = (p: Pick<OrderPage, "kind">) => p.kind === "collage" || p.kind === "shapes";
 
-/** Price of photo pages: A4 sheets beyond those in the packages, plus each strips sheet as an A5 print (staff take off the one that comes with the photobooth activity). */
-export function pagesPrice(pages: Pick<OrderPage, "kind">[], included = 0) {
-  const a4 = pages.filter((p) => !isStrips(p)).length;
-  return extraSheetsPrice(a4, included) + (pages.length - a4) * PRICING.a5Print;
+/** What one page costs to print. */
+export function pagePrice(p: OrderPage) {
+  if (p.kind === "strips") return PRICING.a5Print;
+  if (p.kind === "stickers") return p.size === "a4" ? PRICING.stickerA4 : PRICING.stickerA5;
+  return PRICING.photoSheet;
+}
+
+/** Price of photo pages: A4 photo sheets beyond those included, plus strips and sticker sheets at their print prices. */
+export function pagesPrice(pages: OrderPage[], included = 0) {
+  const a4 = pages.filter(isA4Photo).length;
+  return extraSheetsPrice(a4, included) + pages.filter((p) => !isA4Photo(p)).reduce((n, p) => n + pagePrice(p), 0);
 }
 
 /** Photo sheets beyond those in the packages are an A4 photo print each. */

@@ -235,6 +235,7 @@ async function BookingList() {
                 {b.order.pages.map((p) =>
                   p.kind === "collage" ? `Photo collage (${p.collage.orientation}, ${layout(p.collage.root).leaves.length} sections)`
                     : p.kind === "shapes" ? `Photo shapes (${p.sheet.orientation}, ${p.sheet.shapes.length} photos)`
+                    : p.kind === "stickers" ? `Sticker sheet (${p.size.toUpperCase()})`
                     : `Photo strips (A5, ${photoCount(p)} photos)`,
                 ).join(", ") || "—"}
               </td>

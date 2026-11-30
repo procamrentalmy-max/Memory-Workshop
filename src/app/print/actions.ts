@@ -1,10 +1,11 @@
 "use server";
 
 import { formatPhone, getSession } from "@/lib/accounts";
+import { openVisit } from "@/lib/visits";
 import { pagesPrice, photoCount } from "@/lib/pricing";
 import { cleanPhotoPage } from "@/lib/sanitise";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
-import { addWalkIn, getStudioCode, missingPhotos } from "@/lib/store";
+import { addWalkIn, missingPhotos } from "@/lib/store";
 import type { Order, OrderPage } from "@/lib/types";
 
 export type PrintState =
@@ -12,11 +13,10 @@ export type PrintState =
   | { status: "error"; message: string; field?: "name" }
   | { status: "success"; reference: string; name: string; total: number; photos: number; sentIds: string[] };
 
-/** An in-store customer sends their photo pages to the worker page. They pay at the counter. */
+/** A customer in the studio sends their photo pages to the worker page; they go on the visit bill. */
 export async function sendToPrint(_prev: PrintState, formData: FormData): Promise<PrintState> {
   const name = String(formData.get("name") ?? "").trim().slice(0, 60);
   const table = String(formData.get("table") ?? "").trim().slice(0, 20);
-  const code = String(formData.get("code") ?? "").trim().toUpperCase();
   if (name.length < 1) return { status: "error", message: "Please enter your name so we know whose prints these are.", field: "name" };
 
   let raw: unknown;
@@ -33,8 +33,10 @@ export async function sendToPrint(_prev: PrintState, formData: FormData): Promis
   if (pages.length === 0) return { status: "error", message: "Add a photo page with at least one photo first." };
 
   try {
-    if (code !== (await getStudioCode())) {
-      return { status: "error", message: "This QR code has changed. Please scan the QR code on your table again, or ask our staff." };
+    const session = await getSession().catch(() => null);
+    const visit = session ? await openVisit(session.customer.id) : null;
+    if (!session || !visit) {
+      return { status: "error", message: "Printing opens during your visit. Please check in at the front desk first (show the QR on your page)." };
     }
     const order: Order = { visit: null, pages, drinks: {} };
     if ((await missingPhotos(orderPhotoFiles(order))).length) {
@@ -42,10 +44,9 @@ export async function sendToPrint(_prev: PrintState, formData: FormData): Promis
     }
     // Every sheet at its print price; staff take off what's included in their activities at the counter.
     const prints = pagesPrice(pages);
-    const session = await getSession().catch(() => null);
     const reference = await addWalkIn({
       name, tableLabel: table, order, totals: { session: 0, pages: prints, drinks: 0, total: prints },
-      customerId: session?.customer.id, phone: session ? formatPhone(session.customer.phone) : undefined,
+      customerId: session.customer.id, phone: formatPhone(session.customer.phone), visitId: visit.id,
     });
     return { status: "success", reference, name, total: prints, photos: new Set(orderPhotoFiles(order)).size, sentIds: pages.map((p) => p.id) };
   } catch (e) {

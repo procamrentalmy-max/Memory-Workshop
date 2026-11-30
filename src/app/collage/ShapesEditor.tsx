@@ -14,7 +14,7 @@ import {
 import type { Order, PhotoFill } from "@/lib/types";
 import { PhotoEditor } from "../book/PhotoEditor";
 import { SHAPES_DRAFT_KEY, releaseUnusedPhotos, usePhotoCleanup } from "../book/devicePhotos";
-import { useStudioCode } from "../print/studioMode";
+import { useVisit, visitActive } from "@/components/VisitGate";
 import { newId, setOrder } from "../book/orderStore";
 import { OrientationToggle } from "./OrientationToggle";
 
@@ -49,7 +49,7 @@ function loadDraft(): Draft {
 }
 
 export function ShapesEditor({ order, editId }: { order: Order; editId: string | null }) {
-  const studio = useStudioCode(); // at the studio: pages go straight to print
+  const studio = visitActive(useVisit()); // during a visit: pages go straight to print
   const router = useRouter();
   const [draft, setDraftState] = useState<Draft>(() => {
     const page = editId ? order.pages.find((p) => p.id === editId && p.kind === "shapes") : null;

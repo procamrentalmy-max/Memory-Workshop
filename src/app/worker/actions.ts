@@ -52,3 +52,52 @@ export async function makeSignInQr(customerId: string): Promise<{ name: string; 
   const { token, expiresAt } = await createLoginLink(customer.id);
   return { name: customer.name, svg: await qrSvg(`${await siteBase()}/me/signin/${token}`), expiresAt };
 }
+
+/* ───────── Option C: visits and photobooth rooms ───────── */
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+async function staffId(id: string) {
+  await requireStaffOnly();
+  if (!UUID.test(id)) throw new Error("Unknown");
+}
+const done = () => { revalidatePath("/worker"); };
+
+export async function changeVisitKind(visitId: string, kind: "package" | "scrapbook" | "jewellery") {
+  await staffId(visitId);
+  const { setVisitKind } = await import("@/lib/visits");
+  await setVisitKind(visitId, kind);
+  done();
+}
+
+/** Staff end a visit (the customer forgot to tap "I'm leaving"). */
+export async function finishVisit(visitId: string) {
+  await staffId(visitId);
+  const { endVisit } = await import("@/lib/visits");
+  await endVisit(visitId);
+  done();
+}
+
+export async function markVisitPaid(visitId: string, paid: boolean) {
+  await staffId(visitId);
+  const { setVisitPaid } = await import("@/lib/visits");
+  await setVisitPaid(visitId, paid);
+  done();
+}
+
+/** Photobooth time bought at the desk: the customer goes into the queue for the next free room. */
+export async function addBoothTime(customerId: string, visitId: string, minutes: number): Promise<{ error?: string; room?: number; at?: string }> {
+  await staffId(customerId);
+  const { joinQueue } = await import("@/lib/visits");
+  const r = await joinQueue(customerId, minutes, visitId);
+  done();
+  return "error" in r ? { error: r.error } : { room: r.room, at: r.startsAt };
+}
+
+export async function boothAction(bookingId: string, action: "start" | "done" | "no_show" | "cancel") {
+  await staffId(bookingId);
+  const v = await import("@/lib/visits");
+  if (action === "start") await v.startBooking(bookingId);
+  else if (action === "cancel") await v.cancelBooking(bookingId);
+  else await v.finishBooking(bookingId, action);
+  done();
+}

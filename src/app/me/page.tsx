@@ -8,6 +8,7 @@ import { lengthLabel } from "@/lib/tagFormat";
 import { logOut } from "./actions";
 import { HomeScreenSteps } from "./HomeScreenSteps";
 import { PasswordForm } from "./PasswordForm";
+import { VisitCard } from "./VisitCard";
 
 export const metadata: Metadata = {
   title: "My page",
@@ -20,10 +21,10 @@ const KL = "Asia/Kuala_Lumpur";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-MY", { timeZone: KL, day: "numeric", month: "short", year: "numeric" });
 
 const ACTIONS = [
-  { href: "/collage", title: "Make photo prints", text: "Design a sheet and send it to print" },
-  { href: "/book", title: "Book a session", text: "Choose a package and a time" },
-  { href: "/pricing", title: "Prices", text: "Packages, badges and prints" },
+  { href: "/photobooth", title: "Photobooth", text: "Book a room or join the queue" },
+  { href: "/pricing", title: "Prices", text: "Time, packages and prints" },
   { href: "/shop", title: "Shop & café", text: "Drinks, pastries and supplies" },
+  { href: "/me#visit", title: "My visit", text: "Check-in QR, time and bill" },
 ];
 
 export default function MePage(props: PageProps<"/me">) {
@@ -63,6 +64,10 @@ async function MyPage({ searchParams }: { searchParams: PageProps<"/me">["search
           <PasswordForm reset />
         </section>
       )}
+
+      <Suspense fallback={<p className="mt-6 text-ink-soft">Loading your visit…</p>}>
+        <VisitCard customerId={customer.id} />
+      </Suspense>
 
       <HomeScreenSteps welcome={welcome} />
 

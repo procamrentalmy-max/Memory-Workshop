@@ -5,7 +5,10 @@ import type { Order, OrderPage, PhotoFill } from "./types";
 
 /** Photos on one photo page. */
 export function pagePhotos(p: OrderPage): PhotoFill[] {
-  return p.kind === "collage" ? collagePhotos(p.collage.root) : p.kind === "shapes" ? sheetPhotos(p.sheet) : stripPhotos(p.sheet);
+  if (p.kind === "collage") return collagePhotos(p.collage.root);
+  if (p.kind === "shapes") return sheetPhotos(p.sheet);
+  if (p.kind === "stickers") return [p.photo];
+  return stripPhotos(p.sheet);
 }
 
 /** Every customer photo file used in an order, in page order. */

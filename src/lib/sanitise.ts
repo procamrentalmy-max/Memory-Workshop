@@ -119,6 +119,11 @@ export function cleanPhotoPage(raw: unknown, id: string): OrderPage | null {
     const shapes = cleanShapes(p.sheet?.shapes, orientation);
     return shapes.length ? { kind: "shapes", id, sheet: { orientation, shapes } } : null;
   }
+  if (p?.kind === "stickers") {
+    const s = raw as { size?: unknown; photo?: unknown };
+    const photo = cleanFill(s.photo);
+    return photo ? { kind: "stickers", id, size: s.size === "a4" ? "a4" : "a5", photo: { ...photo, zoom: 1, x: 50, y: 50 } } : null;
+  }
   if (p?.kind === "strips") {
     const strips = cleanStrips((p.sheet as { strips?: unknown } | undefined)?.strips);
     const hasPhoto = strips?.some((s) => s.els.some((e) => e.kind === "photo" && e.photo));

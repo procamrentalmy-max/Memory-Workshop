@@ -18,7 +18,7 @@ import { PhotoEditor } from "../book/PhotoEditor";
 import { STRIPS_DRAFT_KEY, releaseUnusedPhotos, usePhotoCleanup } from "../book/devicePhotos";
 import { newId, setOrder, useOrder } from "../book/orderStore";
 import { uploadPhoto } from "../book/photos";
-import { enterStudioMode, refreshStudioMode, useStudioCode } from "../print/studioMode";
+import { useVisit, visitActive } from "@/components/VisitGate";
 import { fontStyle, loadFonts } from "./fonts";
 import { isRecolourable, measureText, stickerAspect } from "./render";
 import { StickerPanel } from "./StickerPanel";
@@ -52,19 +52,17 @@ export function StripEditor() {
   const router = useRouter();
   const params = useSearchParams();
   const editId = params.get("edit");
+  // Old table QR codes added ?studio=CODE; visits now decide what's open, so just tidy the address.
   const studioParam = params.get("studio");
   useEffect(() => {
-    if (studioParam) {
-      enterStudioMode(studioParam);
-      router.replace("/strips", { scroll: false });
-    } else refreshStudioMode();
+    if (studioParam) router.replace("/strips", { scroll: false });
   }, [studioParam, router]);
   if (!order) return <p className="text-ink-soft">Loading…</p>;
   return <Editor key={editId ?? "new"} order={order} editId={editId} />;
 }
 
 function Editor({ order, editId }: { order: Order; editId: string | null }) {
-  const studio = useStudioCode();
+  const studio = visitActive(useVisit()); // during a visit: pages go straight to print
   const router = useRouter();
   const [draft, setDraftState] = useState<Draft>(() => {
     const page = editId ? order.pages.find((p) => p.id === editId && p.kind === "strips") : null;

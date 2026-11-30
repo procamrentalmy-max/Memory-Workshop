@@ -14,6 +14,8 @@ import { AutoRefresh } from "./AutoRefresh";
 import { CustomerHelp } from "./CustomerHelp";
 import { OrderActions } from "./OrderActions";
 import { PrintButton } from "./PrintButton";
+import { PageView } from "@/components/PageView";
+import { StudioPanel } from "./StudioPanel";
 import { StripSheetView } from "../strips/StripCanvas";
 
 export const metadata: Metadata = { title: "Worker · Print orders", robots: { index: false } };
@@ -24,17 +26,18 @@ const klTime = (iso: string) => new Intl.DateTimeFormat("en-MY", { timeZone: KL,
 const dayLabel = (date: string, today: string) =>
   date === today ? "Today" : new Date(`${date}T00:00:00Z`).toLocaleDateString("en-MY", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 
-const isPhotoPage = (p: OrderPage) => p.kind === "collage" || p.kind === "shapes" || p.kind === "strips";
+const isPhotoPage = (p: OrderPage) => p.kind === "collage" || p.kind === "shapes" || p.kind === "strips" || p.kind === "stickers";
 
-export default function WorkerPage() {
+export default function WorkerPage(props: PageProps<"/worker">) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
       <p className="font-hand text-2xl text-accent">studio staff</p>
-      <h1 className="font-display text-4xl font-semibold">Print orders</h1>
+      <h1 className="font-display text-4xl font-semibold">The studio</h1>
       <p className="mt-2 max-w-3xl text-ink-soft">
-        Orders appear here as soon as customers check out. Download each photo page&apos;s print file and print it at
-        actual size on A4. When the customer has paid and leaves, press <strong className="text-ink">Bill settled</strong>:
-        their photos are deleted straight away.
+        Scan a customer&apos;s check-in QR (on their page) to start their visit. Their time, photobooth time and prints add up
+        here; when they tap &ldquo;I&apos;m leaving&rdquo; the bill moves to <strong className="text-ink">Waiting to pay</strong>. Print
+        files are below: print at actual size. When they&apos;ve paid, press <strong className="text-ink">Paid</strong> and{" "}
+        <strong className="text-ink">Bill settled</strong> on their print order (that deletes their photos).
       </p>
       <section className="mt-6 grid gap-4 rounded-2xl border border-line bg-card p-4 sm:p-5 md:grid-cols-[auto_1fr] md:gap-8">
         <div>
@@ -49,11 +52,20 @@ export default function WorkerPage() {
           <CustomerHelp />
         </div>
       </section>
+      <Suspense fallback={<p className="mt-8 text-ink-soft">Loading the studio…</p>}>
+        <Studio searchParams={props.searchParams} />
+      </Suspense>
+      <h2 className="mt-12 font-display text-2xl font-semibold">Print orders</h2>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Loading orders…</p>}>
         <Orders />
       </Suspense>
     </div>
   );
+}
+
+async function Studio({ searchParams }: { searchParams: PageProps<"/worker">["searchParams"] }) {
+  const sp = await searchParams;
+  return <StudioPanel checkin={typeof sp.checkin === "string" ? sp.checkin : undefined} />;
 }
 
 async function Orders() {
@@ -119,7 +131,7 @@ function OrderCard({ booking: b, today }: { booking: Booking; today: string }) {
           </p>
           <p className="text-xs text-ink-soft">
             {b.walkIn
-              ? `${photoPages.length} photo sheet${photoPages.length === 1 ? "" : "s"} · ${formatRM(pagesPrice(photoPages))} · add to their bill${photoPages.some((p) => p.kind === "strips") ? " (one strips sheet comes with each photobooth activity)" : ""}`
+              ? `${photoPages.length} photo sheet${photoPages.length === 1 ? "" : "s"} · ${formatRM(pagesPrice(photoPages))} · add to their visit bill`
               : `${orderPackages(b.order).map(([p, q]) => `${q} × ${p.name}`).join(", ") || "No package"}${(b.order.activities ?? []).length ? ` (${(b.order.activities ?? []).map((id) => activityById(id)?.short).filter(Boolean).join(", ")})` : ""} · order total ${formatRM(b.totals.total)} · ${b.payment}`}
           </p>
           {b.notes && <p className="mt-1 text-sm">“{b.notes}”</p>}
@@ -132,13 +144,24 @@ function OrderCard({ booking: b, today }: { booking: Booking; today: string }) {
       {photoPages.length > 0 && (
         <div className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Photo pages · print at actual size (A4; photo strips on A5, borderless)</h3>
+            <h3 className="text-sm font-semibold">Photo pages · print at actual size (A4 photo paper; strips on A5 photo paper; stickers on sticker paper)</h3>
             {photoPages.length > 1 && (
               <PrintButton pages={photoPages} fileName={`${b.reference}-all-photo-pages.pdf`} label={`Download all ${photoPages.length} (1 PDF)`} primary />
             )}
           </div>
           <ul className="mt-2 flex flex-wrap gap-4">
             {photoPages.map((p, i) => {
+              if (p.kind === "stickers") {
+                const dpi = Math.round(p.photo.w / ((p.size === "a4" ? 210 : 148) / 25.4));
+                return (
+                  <li key={p.id} className="flex w-48 flex-col gap-2 rounded-xl bg-paper-2 p-3">
+                    <div className="mx-auto w-28"><PageView page={p} /></div>
+                    <p className="text-xs"><strong>Sticker sheet</strong> · {p.size.toUpperCase()} sticker paper · cut around the white outlines</p>
+                    <p className="text-xs font-semibold text-[#3f5e41]">{dpi} dpi</p>
+                    <PrintButton pages={[p]} fileName={`${b.reference}-page-${i + 1}-stickers.pdf`} label="Download PDF" primary={photoPages.length === 1} />
+                  </li>
+                );
+              }
               if (p.kind === "strips") {
                 const dpis = p.sheet.strips.flatMap((s) => s.els.flatMap((e) => (e.kind === "photo" && e.photo ? [photoDpi(e.photo, e.w, e.h)] : [])));
                 const low = dpis.length ? Math.min(...dpis) : null;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PhotoKeepAlive } from "../book/PhotoKeepAlive";
 import { StripEditor } from "./StripEditor";
+import { VisitGate } from "@/components/VisitGate";
 
 export const metadata: Metadata = {
   title: "Photo strips",
@@ -20,7 +21,7 @@ export default function StripsPage() {
       </p>
       <div className="mt-5">
         <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
-          <StripEditor />
+          <VisitGate tool="The photo strip designer"><StripEditor /></VisitGate>
         </Suspense>
       </div>
     </div>

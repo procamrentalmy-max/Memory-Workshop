@@ -28,7 +28,8 @@ export type PhotoFill = {
 export type OrderPage =
   | { kind: "collage"; id: string; collage: Collage } // an A4 sheet split into photo sections (see lib/collage.ts)
   | { kind: "shapes"; id: string; sheet: ShapeSheet } // photos in shapes drawn on a blank A4 (see lib/shapes.ts)
-  | { kind: "strips"; id: string; sheet: StripSheet }; // 4 photobooth strips on an A5 (see lib/strips.ts)
+  | { kind: "strips"; id: string; sheet: StripSheet } // 4 photobooth strips on an A5 (see lib/strips.ts)
+  | { kind: "stickers"; id: string; size: "a5" | "a4"; photo: PhotoFill }; // a sticker sheet, drawn by the sticker maker as one picture
 
 export type Order = {
   packages?: Record<string, number>; // package id -> how many people take it

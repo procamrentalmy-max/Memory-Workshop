@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PRICING, formatRM } from "@/lib/data";
 import { PhotoKeepAlive } from "../book/PhotoKeepAlive";
 import { CollageEditor } from "./CollageEditor";
+import { VisitGate } from "@/components/VisitGate";
 
 export const metadata: Metadata = {
   title: "Photo Collage",
@@ -22,7 +23,7 @@ export default function CollagePage() {
       </p>
       <div className="mt-6">
         <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
-          <CollageEditor />
+          <VisitGate tool="Photo prints"><CollageEditor /></VisitGate>
         </Suspense>
       </div>
     </div>

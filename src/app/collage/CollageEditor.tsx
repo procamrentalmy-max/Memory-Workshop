@@ -13,7 +13,7 @@ import { PRICING, formatRM } from "@/lib/data";
 import type { Order, PhotoFill } from "@/lib/types";
 import { PhotoEditor } from "../book/PhotoEditor";
 import { COLLAGE_DRAFT_KEY, discardPhotoDraft, photoDraftStarted, releaseUnusedPhotos, usePhotoCleanup } from "../book/devicePhotos";
-import { enterStudioMode, refreshStudioMode, useStudioCode } from "../print/studioMode";
+import { useVisit, visitActive } from "@/components/VisitGate";
 import { newId, setOrder, useOrder } from "../book/orderStore";
 import { OrientationToggle } from "./OrientationToggle";
 import { ShapesEditor } from "./ShapesEditor";
@@ -51,15 +51,12 @@ export function CollageEditor() {
   // Already making the other kind of page on this device? Carry on with that one.
   const mode = order && !editId && !photoDraftStarted(requested) && photoDraftStarted(other) ? other : requested;
   const label = (m: "split" | "shapes") => (m === "split" ? "split-page collage" : "photo shapes page");
-  const studio = useStudioCode();
+  const studio = visitActive(useVisit());
 
-  // The QR code on the studio's tables opens /collage?studio=CODE: switch this device to "at the studio".
+  // Old table QR codes added ?studio=CODE; visits now decide what's open, so just tidy the address.
   const studioParam = params.get("studio");
   useEffect(() => {
-    if (studioParam) {
-      enterStudioMode(studioParam);
-      router.replace(requested === "shapes" ? "/collage?mode=shapes" : "/collage", { scroll: false });
-    } else refreshStudioMode();
+    if (studioParam) router.replace(requested === "shapes" ? "/collage?mode=shapes" : "/collage", { scroll: false });
   }, [studioParam, requested, router]);
 
   function switchTo(target: "split" | "shapes") {
@@ -114,7 +111,7 @@ export function CollageEditor() {
 }
 
 function Editor({ order, editId }: { order: Order; editId: string | null }) {
-  const studio = useStudioCode(); // at the studio: pages go straight to print
+  const studio = visitActive(useVisit()); // during a visit: pages go straight to print
   const router = useRouter();
   const [draft, setDraftState] = useState<Draft>(() => {
     const page = editId ? order.pages.find((p) => p.id === editId && p.kind === "collage") : null;

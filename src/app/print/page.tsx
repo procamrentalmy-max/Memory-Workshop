@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PhotoKeepAlive } from "../book/PhotoKeepAlive";
 import { PrintOrder } from "./PrintOrder";
+import { VisitGate } from "@/components/VisitGate";
 
 export const metadata: Metadata = {
   title: "Send to print",
@@ -14,7 +15,7 @@ export default function PrintPage() {
       <PhotoKeepAlive />
       <p className="font-hand text-2xl text-accent">at the studio</p>
       <h1 className="font-display text-4xl font-semibold">Send to print</h1>
-      <PrintOrder />
+      <div className="mt-6"><VisitGate tool="Printing"><PrintOrder /></VisitGate></div>
     </div>
   );
 }

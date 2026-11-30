@@ -47,6 +47,14 @@ export async function buildPrintPdf(pages: OrderPage[], title: string): Promise<
   };
 
   for (const p of pages) {
+    if (p.kind === "stickers") {
+      // The sticker maker already drew the whole sheet as one picture: place it edge to edge.
+      const size = p.size === "a4" ? { w: 210, h: 297 } : { w: 148, h: 210 };
+      const page = pdf.addPage([size.w * PT_PER_MM, size.h * PT_PER_MM]);
+      const img = await image(p.photo.file);
+      page.drawImage(img, { x: 0, y: 0, width: size.w * PT_PER_MM, height: size.h * PT_PER_MM });
+      continue;
+    }
     if (p.kind === "strips") {
       const { renderStrip } = await import("../strips/render");
       const page = pdf.addPage([STRIP_SHEET_MM.w * PT_PER_MM, STRIP_SHEET_MM.h * PT_PER_MM]);

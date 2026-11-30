@@ -18,6 +18,16 @@ import {
 } from "@/lib/accounts";
 
 export type AuthState = { error?: string; name?: string; phone?: string };
+
+/** The customer is leaving: stop the clock and work out the bill (they pay at the counter). */
+export async function leaveVisit(): Promise<{ error?: string } | void> {
+  const session = await getSession();
+  if (!session) return { error: "Please log in again." };
+  const { endVisit, openVisit } = await import("@/lib/visits");
+  const visit = await openVisit(session.customer.id);
+  if (!visit) return { error: "Your visit has already ended." };
+  await endVisit(visit.id);
+}
 export type PasswordState = { error?: string };
 
 /** Only addresses on this site, so a link can't send someone elsewhere after logging in. */
