@@ -45,14 +45,14 @@ async function CafeMenuStatus() {
 
 async function CafePhotoStatus() {
   await connection();
-  const id = await currentCafePhoto();
+  const src = await currentCafePhoto();
   const link = `${siteBase()}/cafe`;
   return (
     <div className="mt-4 flex flex-wrap items-start gap-6 rounded-2xl bg-card p-6 shadow-sm">
       <div className="w-40 shrink-0 overflow-hidden rounded-xl bg-[#fbf4e6] ring-1 ring-line">
-        {id ? (
+        {src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/cafe-photo/${id}`} alt="The café photobooth picture" className="block w-full" />
+          <img src={src} alt="The café photobooth picture" className="block w-full" />
         ) : (
           <p className="p-4 text-center text-xs text-ink-soft">No picture yet</p>
         )}
@@ -63,7 +63,7 @@ async function CafePhotoStatus() {
           <a href="/cafe" target="_blank" rel="noreferrer" className="font-semibold text-accent underline">{link}</a>{" "}
           <CopyButton text={link} />
         </p>
-        <CafePhotoUploader hasPhoto={Boolean(id)} />
+        <CafePhotoUploader hasPhoto={Boolean(src)} />
       </div>
     </div>
   );
@@ -312,7 +312,7 @@ export default function AdminPage() {
         <h2 className="font-display text-2xl font-semibold">Café photobooth page</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
           A page for the café&apos;s photobooth tablet, with no links to the rest of the site: your picture with an &ldquo;Enter Photobooth&rdquo;
-          button, then pick a filter, take 4 photos and design the strip. Any picture works; it&apos;s shown at its own shape.
+          button, then pick a filter, take 4 photos and design the strip. Any picture works, uploaded at full size and shown at its own shape.
         </p>
         <Suspense fallback={<p className="mt-4 text-ink-soft">Loading…</p>}><CafePhotoStatus /></Suspense>
       </section>

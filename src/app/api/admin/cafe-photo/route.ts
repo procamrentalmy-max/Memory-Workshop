@@ -1,30 +1,32 @@
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/adminGuard";
-import { removeCafePhoto, setCafePhoto } from "@/lib/cafePhoto";
-import { readJpegInfo } from "@/lib/jpeg";
+import { CAFE_PHOTO_MAX_BYTES, finishCafePhotoUpload, removeCafePhoto, startCafePhotoUpload } from "@/lib/cafePhoto";
 
-const MAX_BYTES = 4 * 1024 * 1024; // the live site (Vercel) refuses uploads above 4.5 MB
-
-const denied = () => Response.json({ error: "Not authorised" }, { status: 401 });
-const fail = (e: unknown) => {
-  console.error(e);
-  return Response.json({ error: (e as Error).message || "Something went wrong." }, { status: 500 });
+const denied = () => Response.json({ error: "Please log in again." }, { status: 401 });
+const fail = (e: unknown, status = 500) => {
+  if (status === 500) console.error(e);
+  return Response.json({ error: (e as Error).message || "Something went wrong." }, { status });
 };
 
-/** Replaces the picture on the café photobooth page. The admin page has already made it a JPEG of at most 2000 px. */
+/**
+ * The café photobooth page's picture, uploaded at full size straight to storage.
+ * { step: "start", type, bytes } → { id, ext, url } (the browser PUTs the file to url), then { step: "done", id, ext }.
+ */
 export async function POST(request: Request) {
   if (!(await isAdmin())) return denied();
-  const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
-  if (!(file instanceof File)) return Response.json({ error: "Please choose a picture." }, { status: 400 });
-  if (file.size > MAX_BYTES) return Response.json({ error: "That picture is too large. Please try another one." }, { status: 400 });
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!readJpegInfo(bytes)) return Response.json({ error: "The picture isn't a JPEG." }, { status: 400 });
+  const body = (await request.json().catch(() => null)) as { step?: string; type?: string; bytes?: number; id?: string; ext?: string } | null;
   try {
-    const id = await setCafePhoto(bytes);
-    revalidatePath("/admin");
-    revalidatePath("/cafe");
-    return Response.json({ ok: true, id });
+    if (body?.step === "start") {
+      if (!(Number(body.bytes) > 0) || Number(body.bytes) > CAFE_PHOTO_MAX_BYTES) return fail(new Error("That picture is too large (60 MB at most)."), 400);
+      return Response.json(await startCafePhotoUpload(String(body.type ?? "")));
+    }
+    if (body?.step === "done") {
+      await finishCafePhotoUpload(String(body.id ?? ""), String(body.ext ?? ""));
+      revalidatePath("/admin");
+      revalidatePath("/cafe");
+      return Response.json({ ok: true });
+    }
+    return fail(new Error("Unknown step."), 400);
   } catch (e) {
     return fail(e);
   }

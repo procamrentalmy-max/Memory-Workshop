@@ -3,22 +3,33 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const MAX_SIDE = 2000; // big enough for any tablet screen, small enough to upload quickly
+const SHOWABLE = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 
-/** Makes the chosen picture an upright JPEG of at most 2000 px, so phone photos (HEIC, huge PNGs) all work. */
+/**
+ * The picture exactly as it is, at full size. Only a format browsers can't show (such as iPhone HEIC) is turned
+ * into a full-resolution JPEG first.
+ */
 async function prepare(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const s = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  if (SHOWABLE.includes(file.type)) return file;
+  let bmp: ImageBitmap;
+  try {
+    bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error("This picture can't be opened here. Please save it as a JPG or PNG first.");
+  }
   const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * s);
-  c.height = Math.round(bmp.height * s);
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  c.width = bmp.width;
+  c.height = bmp.height;
+  c.getContext("2d")!.drawImage(bmp, 0, 0);
   bmp.close();
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Couldn't read that picture."))), "image/jpeg", 0.9));
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Couldn't read that picture."))), "image/jpeg", 0.95));
+}
+
+async function post(body: unknown) {
+  const res = await fetch("/api/admin/cafe-photo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error ?? "Upload failed.");
+  return json;
 }
 
 /** Upload or remove the picture on the café photobooth page. */
@@ -32,12 +43,14 @@ export function CafePhotoUploader({ hasPhoto }: { hasPhoto: boolean }) {
     setBusy(true);
     setMessage("");
     try {
-      const data = new FormData();
-      data.append("file", await prepare(file), "cafe.jpg");
-      const res = await fetch("/api/admin/cafe-photo", { method: "POST", body: data });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error ?? "Upload failed.");
-      setMessage("Saved. The café photobooth page shows it now.");
+      const blob = await prepare(file);
+      const type = blob.type || "image/jpeg";
+      const start = await post({ step: "start", type, bytes: blob.size });
+      setMessage(`Uploading ${(blob.size / 1024 / 1024).toFixed(1)} MB at full size…`);
+      const put = await fetch(start.url, { method: "PUT", body: blob, headers: { "Content-Type": type } }).catch(() => null);
+      if (!put?.ok) throw new Error(`Upload to storage failed${put ? ` (${put.status})` : ""}. Please try again.`);
+      await post({ step: "done", id: start.id, ext: start.ext });
+      setMessage("Saved at full size. The café photobooth page shows it now.");
       router.refresh();
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Upload failed.");

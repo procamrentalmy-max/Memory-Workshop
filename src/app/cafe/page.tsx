@@ -24,12 +24,12 @@ export default function CafePage() {
 
 async function Picture() {
   await connection();
-  const id = await currentCafePhoto();
+  const src = await currentCafePhoto();
   return (
     <Link href="/cafe/booth" aria-label="Enter Photobooth" className="block w-full rotate-[-1.5deg] rounded-[2rem] bg-white p-3 shadow-xl transition-transform hover:rotate-0">
-      {id ? (
+      {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/cafe-photo/${id}`} alt="" className="block w-full rounded-[1.5rem] object-cover" />
+        <img src={src} alt="" className="block w-full rounded-[1.5rem] object-cover" />
       ) : (
         <div className="grid aspect-[4/5] w-full place-items-center rounded-[1.5rem] bg-[#f6e9d5] text-center">
           <span className="font-hand text-3xl text-[#b0785c]">smile, it&apos;s photobooth time ♡</span>
