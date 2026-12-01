@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { PACKAGES, STUDIO, formatRM } from "@/lib/data";
+import { TIME_RATES, STUDIO, formatRM } from "@/lib/data";
 
 export const alt = `${STUDIO.name}, a hands-on memory creation studio`;
 export const size = { width: 1200, height: 630 };
@@ -21,10 +21,10 @@ export default function OpengraphImage() {
             Turn your favourite moments into keepsakes.
           </div>
           <div style={{ fontSize: 28, color: "#6b6058", marginTop: 26 }}>
-            {`Activities from ${formatRM(Math.min(...PACKAGES.map((p) => p.price)))} · photobooth · NFC keychains · scrapbooks`}
+            {`Studio time from ${formatRM(TIME_RATES.scrapbook.halfHour)} · photobooth · photo strips · stickers · NFC keychains`}
           </div>
           <div style={{ display: "flex", alignItems: "center", marginTop: 36 }}>
-            <div style={{ width: 54, height: 54, borderRadius: 10, background: "#b8492f", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34, fontWeight: 700 }}>P</div>
+            <div style={{ width: 54, height: 54, borderRadius: 10, background: "#b8492f", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34, fontWeight: 700 }}>M</div>
             <div style={{ fontSize: 36, color: "#2a2420", marginLeft: 16, fontWeight: 700 }}>{STUDIO.name}</div>
           </div>
         </div>

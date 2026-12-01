@@ -42,7 +42,7 @@ export function Header() {
             aria-hidden
             className="grid h-9 w-9 rotate-[-6deg] place-items-center rounded-md bg-accent font-display text-lg font-bold text-accent-ink shadow-sm"
           >
-            P
+            M
           </span>
           <span className="font-display text-xl font-semibold tracking-tight">{STUDIO.name}</span>
         </Link>

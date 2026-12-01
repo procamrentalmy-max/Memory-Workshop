@@ -134,8 +134,8 @@ function calendarFile(b: { reference: string; date: string; time: string; people
   const fmt = (d: Date) =>
     `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paper and Moments//Booking//EN", "BEGIN:VEVENT",
-    `UID:${b.reference}@paperandmoments`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Memory Workshop//Booking//EN", "BEGIN:VEVENT",
+    `UID:${b.reference}@memoryworkshop`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
     `SUMMARY:${STUDIO.name} session (${b.people} ${b.people === 1 ? "person" : "people"})`,
     `LOCATION:${STUDIO.address}`, `DESCRIPTION:Booking reference ${b.reference}. Bring your photos!`,
     "END:VEVENT", "END:VCALENDAR",

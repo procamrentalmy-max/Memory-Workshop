@@ -1,9 +1,9 @@
 // Central business data. Edit prices and products here.
 
 export const STUDIO = {
-  name: "Paper & Moments",
+  name: "Memory Workshop",
   tagline: "A hands-on memory creation studio",
-  email: "hello@paperandmoments.my",
+  email: "hello@memoryworkshop.my",
   phone: "+60 12-345 6789",
   address: "Kuala Lumpur, Malaysia",
   hours: "Tue – Sun · 10:00 am – 10:00 pm",
