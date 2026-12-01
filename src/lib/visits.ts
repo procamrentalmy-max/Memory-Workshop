@@ -3,7 +3,7 @@
 // Check-in: the customer's page shows a QR with a check-in code that changes every 10 minutes (signed, so no
 // database row is needed). Staff scan it on their phone, which opens the worker page to start the visit.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { PHOTOBOOTH, PRICING, boothPrice, type VisitKind } from "./data";
+import { PHOTOBOOTH, PRICING, type VisitKind } from "./data";
 import { db } from "./supabase";
 import { billFor, type Bill } from "./visit";
 import type { Order } from "./types";
@@ -92,7 +92,7 @@ async function visitExtras(visit: Visit) {
   return {
     booth: (booth.data ?? []).map((b) => ({ minutes: b.minutes as number })),
     prints: printLines,
-    includedPrints: { stickerA5: pages.some((p) => p.page.kind === "stickers" && p.page.size === "a5"), a5Photo: pages.some((p) => p.page.kind === "strips") },
+    includedPrints: { stickerA5: pages.some((p) => p.page.kind === "stickers" && p.page.size === "a5"), stripSheets: pages.filter((p) => p.page.kind === "strips").length },
   };
 }
 
@@ -236,9 +236,28 @@ async function insertBooking(customerId: string, room: number, start: Date, minu
 
 const allowed = (minutes: number) => PHOTOBOOTH.options.some((o) => o.minutes === minutes);
 
+/**
+ * One photobooth session each per day. Another one only when nobody else is waiting; and never two waiting at once.
+ * Returns why not, or null if they can go.
+ */
+async function turnBlocked(customerId: string): Promise<string | null> {
+  const from = at(klDate(), "00:00").toISOString();
+  const { data, error } = await db().from("booth_bookings").select("customer_id,status,starts_at")
+    .gte("starts_at", from).in("status", ["booked", "in_room", "done"]);
+  if (error) throw new Error(`Could not check the photobooth queue: ${error.message}`);
+  const rows = data ?? [];
+  const mine = rows.filter((r) => r.customer_id === customerId);
+  if (mine.some((r) => r.status === "booked" || r.status === "in_room")) return "You already have a photobooth session coming up. Have fun!";
+  if (mine.length === 0) return null;
+  const waiting = rows.some((r) => r.customer_id !== customerId && r.status === "booked");
+  return waiting ? "You've had your photobooth session today. You can go again when nobody is waiting, so please check back in a bit." : null;
+}
+
 /** Joins the queue: the soonest free time in either room today. */
 export async function joinQueue(customerId: string, minutes: number, visitId?: string): Promise<BoothBooking | { error: string }> {
-  if (!allowed(minutes)) return { error: "Please choose 15 or 30 minutes." };
+  if (!allowed(minutes)) return { error: "Please choose a session." };
+  const blocked = await turnBlocked(customerId);
+  if (blocked) return { error: blocked };
   for (let attempt = 0; attempt < 3; attempt++) {
     const slot = await soonest(minutes);
     if (!slot) return { error: "The photobooth is closed or fully booked for today." };
@@ -250,7 +269,9 @@ export async function joinQueue(customerId: string, minutes: number, visitId?: s
 
 /** Books a time chosen from the free slots. */
 export async function bookSlot(customerId: string, startsAt: string, minutes: number): Promise<BoothBooking | { error: string }> {
-  if (!allowed(minutes)) return { error: "Please choose 15 or 30 minutes." };
+  if (!allowed(minutes)) return { error: "Please choose a session." };
+  const blocked = await turnBlocked(customerId);
+  if (blocked) return { error: blocked };
   const start = new Date(startsAt);
   if (Number.isNaN(start.getTime()) || start.getTime() % QUARTER !== 0) return { error: "Please choose a time from the list." };
   const slots = await freeSlots(klDate(start), minutes);
@@ -306,4 +327,4 @@ export async function boothBoard(): Promise<BoothBoard> {
   });
 }
 
-export const boothCharge = (minutes: number) => boothPrice(minutes);
+

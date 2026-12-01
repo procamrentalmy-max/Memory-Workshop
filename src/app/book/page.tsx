@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRACELETS, FULL_MEMORY_PACKAGE, PHOTOBOOTH, STUDIO, TIME_RATES, formatRM } from "@/lib/data";
+import { BRACELETS, FULL_MEMORY_PACKAGE, STUDIO, TIME_RATES, formatRM } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Visit us",
@@ -22,7 +22,7 @@ export default function BookPage() {
           ["Create your account", "On your phone, if it's your first time. It keeps your photos, NFC videos and visits together."],
           ["Check in", "Show the QR on your page at the front desk. Your time starts and the design tools open."],
           ["Make your keepsakes", `${FULL_MEMORY_PACKAGE.name} ${formatRM(FULL_MEMORY_PACKAGE.price)} with the first hour, scrapbook time ${formatRM(TIME_RATES.scrapbook.halfHour)} per half hour, or jewellery making with no time charge (bracelet ${formatRM(BRACELETS[0].price)}, necklace ${formatRM(BRACELETS[1].price)}, both ${formatRM(BRACELETS[2].price)}).`],
-          ["Leave when you like", "Tap “I'm leaving” on your page: it adds up your time (photobooth time taken off). Pay at the counter."],
+          ["Leave when you like", "Tap “I'm leaving” on your page: it adds up your time and prints. Pay at the counter."],
         ].map(([t, d], i) => (
           <li key={t} className="flex gap-4 rounded-2xl bg-card p-4 shadow-sm">
             <span className="font-hand text-3xl text-accent">{i + 1}</span>
@@ -31,7 +31,7 @@ export default function BookPage() {
         ))}
       </ol>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/photobooth" className="btn btn-primary">Book the photobooth · from {formatRM(PHOTOBOOTH.options[0].price)}</Link>
+        <Link href="/photobooth" className="btn btn-primary">Book the photobooth · free with studio time</Link>
         <Link href="/join" className="btn btn-ghost">Create your account</Link>
         <Link href="/pricing" className="btn btn-ghost">Prices</Link>
       </div>

@@ -34,7 +34,7 @@ function Section({ n, title, children }: { n: number; title: string; children: R
 
 export default function SopPage() {
   const sc = TIME_RATES.scrapbook;
-  const [b15, b30] = PHOTOBOOTH.options;
+  const [b15] = PHOTOBOOTH.options;
   const monthly = storage("Monthly"), year = storage("1 year"), three = storage("3 years"), ten = storage("10 years");
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:px-6">
@@ -65,7 +65,7 @@ export default function SopPage() {
             {formatRM(bracelet("Necklace").price)}, or both for {formatRM(bracelet("Bracelet + necklace").price)}.
           </Say>
           <Say>
-            Your time runs from now until you tap &ldquo;I&apos;m leaving&rdquo; on your page. Photobooth time is taken off, and you
+            Your time runs from now until you tap &ldquo;I&apos;m leaving&rdquo; on your page. The photobooth is free with your studio time, and you
             have {PRICING.graceMinutes} minutes&apos; grace before each next half hour. All papers are free, premium ones too.
           </Say>
           <p>Forgot their password? On the <Link href="/worker" className="underline">worker page</Link>, find them under Customers and let them scan the one-time sign-in QR.</p>
@@ -73,11 +73,12 @@ export default function SopPage() {
 
         <Section n={2} title="Photobooth (two rooms)">
           <Say>
-            The photobooth is {formatRM(b15.price)} for {b15.minutes} minutes or {formatRM(b30.price)} for {b30.minutes}. Scan the
-            photobooth QR to join the queue or book a time; your page tells you your room and when it&apos;s your turn.
+            The photobooth is free with your studio time: one {b15.minutes}-minute session each, and your first photo strip print is on
+            us. If nobody&apos;s waiting afterwards, you can have another go. Scan the photobooth QR to join the queue or book a time; your
+            page tells you which photobooth and when it&apos;s your turn.
           </Say>
           <p>
-            Buying at the desk? On the worker page, press <strong>＋ {b15.minutes} min</strong> or <strong>＋ {b30.minutes} min photobooth</strong>{" "}
+            Buying at the desk? On the worker page, press <strong>＋ {b15.minutes} min photobooth</strong>{" "}
             on their visit: they join the queue for the next free room. When they go in, press <strong>They&apos;re in</strong>; when
             they come out, <strong>Done, room free</strong>. No-shows: <strong>No-show</strong>.
           </p>

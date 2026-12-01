@@ -376,7 +376,7 @@ function Editor({ order, editId }: { order: Order; editId: string | null }) {
             <span className="font-display text-lg font-semibold">{allPhotos.length} photo{allPhotos.length === 1 ? "" : "s"}</span>
           </div>
           <p className="mt-1 text-xs text-ink-soft">
-            4 strips of 5.25 × 14.8 cm on one A5 photo print. One sheet comes with the photobooth activity; extra sheets are {formatRM(PRICING.a5Print)}.
+            4 strips of 5.25 × 14.8 cm on one A5 photo print. Your first sheet after a photobooth session is free; extra sheets are {formatRM(PRICING.a5Print)}.
           </p>
           {added ? (
             <div className="mt-3 rounded-xl bg-sage/15 p-3 text-sm">

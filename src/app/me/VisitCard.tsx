@@ -34,7 +34,7 @@ export async function VisitCard({ customerId }: { customerId: string }) {
           <p className="text-xs font-bold uppercase tracking-wide text-[#3f5e41]">Your visit · {kind.name}</p>
           <p className="mt-1 text-sm text-ink-soft">Checked in at {time(visit.startedAt)}</p>
         </div>
-        <VisitClock startedAt={visit.startedAt} kind={visit.kind} boothMinutes={bill.boothMinutes} />
+        <VisitClock startedAt={visit.startedAt} kind={visit.kind} />
       </div>
       {visit.kind === "package" && (
         <p className="mt-3 text-xs text-ink-soft">Your {FULL_MEMORY_PACKAGE.name}: {FULL_MEMORY_PACKAGE.includes.join(" · ")}.</p>
@@ -87,7 +87,6 @@ function BillLines({ bill, title }: { bill: Bill; title: string }) {
   return (
     <div className="mt-4 rounded-xl bg-paper-2 p-4 text-sm">
       <p className="font-semibold">{title}</p>
-      {bill.boothMinutes > 0 && <p className="text-xs text-ink-soft">Photobooth time ({bill.boothMinutes} min) is taken off your studio time.</p>}
       <dl className="mt-2 space-y-1">
         {bill.lines.map((l, i) => (
           <div key={i} className="flex justify-between gap-4">

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  BADGES, BRACELETS, DRINKS, FREE_PERKS, FULL_MEMORY_PACKAGE, NFC_PRICES, NFC_RULE, NFC_STORAGE, PASTRIES, PHOTOBOOTH, PRICING, SEED_COUPON, SHOP,
+  BADGES, BRACELETS, DRINKS, FREE_PERKS, FULL_MEMORY_PACKAGE, NFC_PRICES, NFC_RULE, NFC_STORAGE, PASTRIES, PHOTOBOOTH, PHOTOBOOTH_RULE, PRICING, SEED_COUPON, SHOP,
   TIME_RATES, formatRM, priceLabel,
 } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Walk in and pay for your time: the RM32 Full Memory Package with the first hour, scrapbook time from RM9 per half hour, jewellery making with no time charge (bracelet RM11, necklace RM19, both RM28), and photobooths from RM10.",
+  description: "Walk in and pay for your time: the RM32 Full Memory Package with the first hour, scrapbook time from RM9 per half hour, jewellery making with no time charge (bracelet RM11, necklace RM19, both RM28), and the photobooth free with your studio time.",
 };
 
 const TAPES = ["#c4553a", "#e0a93b", "#7d9a7e", "#3d5a80", "#5e3c2b"];
@@ -18,7 +18,7 @@ export default function PricingPage() {
       <p className="font-hand text-2xl text-accent">simple &amp; affordable</p>
       <h1 className="font-display text-4xl font-semibold sm:text-5xl">Pricing</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
-        Walk in, check in at the front desk, and pay for the time you spend with us. Photobooth time is taken off your studio time.
+        Walk in, check in at the front desk, and pay for the time you spend with us. The photobooth is free with your studio time.
         All papers are free, premium too. {FREE_PERKS}
       </p>
 
@@ -57,7 +57,7 @@ export default function PricingPage() {
         </section>
       </div>
       <p className="mt-4 max-w-3xl text-sm text-ink-soft">
-        How time is counted: from check-in to when you leave, minus your photobooth time. A new half hour is charged only once you&apos;re
+        How time is counted: from check-in to when you leave. A new half hour is charged only once you&apos;re
         more than {PRICING.graceMinutes} minutes into it, so a few minutes to pack up don&apos;t cost extra.
       </p>
 
@@ -66,17 +66,19 @@ export default function PricingPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-semibold">Photobooths</h2>
-            <p className="mt-1 text-sm text-ink-soft">Join the queue or book a time online. Then design your photo strips with 34 filters and thousands of stickers.</p>
+            <p className="mt-1 max-w-2xl text-sm text-ink-soft">{PHOTOBOOTH_RULE} Join the queue or book a time online, then design your photo strips with 34 filters and thousands of stickers.</p>
           </div>
           <Link href="/photobooth" className="btn btn-ghost !py-2">Book or queue</Link>
         </div>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {PHOTOBOOTH.options.map((o) => (
-            <li key={o.minutes} className="flex items-baseline justify-between rounded-xl bg-paper-2 px-4 py-3">
-              <span className="font-semibold">{o.minutes} minutes</span>
-              <span className="font-display text-2xl font-semibold">{formatRM(o.price)}</span>
-            </li>
-          ))}
+          <li className="flex items-baseline justify-between rounded-xl bg-paper-2 px-4 py-3">
+            <span className="font-semibold">{PHOTOBOOTH.options[0].minutes}-minute session + 1 photo strip print</span>
+            <span className="font-display text-2xl font-semibold">Free</span>
+          </li>
+          <li className="flex items-baseline justify-between rounded-xl bg-paper-2 px-4 py-3">
+            <span className="font-semibold">Another go (when there&apos;s no queue)</span>
+            <span className="text-right"><span className="font-display text-2xl font-semibold">Free</span><span className="block text-xs text-ink-soft">strip print {formatRM(PRICING.a5Print)}</span></span>
+          </li>
         </ul>
       </section>
 

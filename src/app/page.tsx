@@ -5,7 +5,7 @@ const STEPS = [
   { n: "01", title: "Walk in", text: "No booking needed. Create your account on your phone if it's your first time." },
   { n: "02", title: "Check in", text: "Show the QR on your page at the front desk. Your time starts and the design tools open." },
   { n: "03", title: "Make things", text: "Photobooth, photo strips, stickers, scrapbooks, jewellery and NFC keychains that play your videos." },
-  { n: "04", title: "Tap \u201cI'm leaving\u201d", text: "Your page adds up your time, less any photobooth time. Pay at the counter." },
+  { n: "04", title: "Tap \u201cI'm leaving\u201d", text: "Your page adds up your time and prints. Pay at the counter." },
 ];
 
 const AUDIENCES = [
@@ -46,8 +46,8 @@ export default function Home() {
               <dd className="font-display text-2xl font-semibold">{formatRM(FULL_MEMORY_PACKAGE.price)}<span className="text-base font-normal text-ink-soft"> /person</span></dd>
             </div>
             <div>
-              <dt className="text-sm text-ink-soft">Photobooth, 15 minutes</dt>
-              <dd className="font-display text-2xl font-semibold">{formatRM(PHOTOBOOTH.options[0].price)}</dd>
+              <dt className="text-sm text-ink-soft">Photobooth</dt>
+              <dd className="font-display text-2xl font-semibold">Free<span className="text-base font-normal text-ink-soft"> with studio time</span></dd>
             </div>
             <div>
               <dt className="text-sm text-ink-soft">Pastry tasting</dt>
@@ -78,8 +78,8 @@ export default function Home() {
                 <span className="font-display text-xl font-semibold">{formatRM(BRACELETS[0].price)}<span className="text-xs font-normal text-ink-soft"> bracelet</span></span>
               </li>
               <li className="flex items-baseline justify-between gap-4 py-2.5">
-                <span><span className="font-semibold">Photobooth</span><span className="block text-xs text-ink-soft">30 minutes {formatRM(PHOTOBOOTH.options[1].price)}</span></span>
-                <span className="font-display text-xl font-semibold">{formatRM(PHOTOBOOTH.options[0].price)}<span className="text-xs font-normal text-ink-soft"> /15 min</span></span>
+                <span><span className="font-semibold">Photobooth</span><span className="block text-xs text-ink-soft">{PHOTOBOOTH.options[0].minutes} min each, first strip print included</span></span>
+                <span className="font-display text-xl font-semibold">Free<span className="text-xs font-normal text-ink-soft"> with studio time</span></span>
               </li>
             </ul>
             <p className="mt-3 border-t border-dashed border-line pt-3 text-xs text-ink-soft">{TIME_RULE}</p>

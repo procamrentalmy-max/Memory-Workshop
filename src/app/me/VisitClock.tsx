@@ -7,7 +7,7 @@ import { minutesLabel, nextChargeAt } from "@/lib/visit";
 import { leaveVisit } from "./actions";
 
 /** Time in the studio, ticking, and when the next half hour starts counting. */
-export function VisitClock({ startedAt, kind, boothMinutes }: { startedAt: string; kind: VisitKind; boothMinutes: number }) {
+export function VisitClock({ startedAt, kind }: { startedAt: string; kind: VisitKind }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -17,7 +17,7 @@ export function VisitClock({ startedAt, kind, boothMinutes }: { startedAt: strin
   }, []);
   if (now === null) return null;
   const mins = Math.max(0, (now - new Date(startedAt).getTime()) / 60000);
-  const next = nextChargeAt(kind, boothMinutes, mins);
+  const next = nextChargeAt(kind, mins);
   const left = Math.max(0, Math.ceil(next - mins));
   return (
     <div className="text-right">

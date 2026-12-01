@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getSession } from "@/lib/accounts";
-import { PHOTOBOOTH, formatRM } from "@/lib/data";
+import { PHOTOBOOTH, PHOTOBOOTH_RULE } from "@/lib/data";
 import { boothHours, customerBooth, freeSlots, klDate, type BoothBooking } from "@/lib/visits";
 import { AutoRefresh } from "../worker/AutoRefresh";
 import { bookTime, cancelMine, queueUp } from "./actions";
 
 export const metadata: Metadata = {
   title: "Photobooth",
-  description: "Book a photobooth or join the queue: 15 minutes RM10, 30 minutes RM20.",
+  description: "Free with your studio time: book a photobooth or join the queue for a 15-minute session, first photo strip print included.",
 };
 
 const KL = "Asia/Kuala_Lumpur";
@@ -35,8 +35,7 @@ export default function PhotoboothPage(props: PageProps<"/photobooth">) {
       <p className="font-hand text-2xl text-accent">smile!</p>
       <h1 className="font-display text-3xl font-semibold sm:text-4xl">Photobooth</h1>
       <p className="mt-2 text-ink-soft">
-        {PHOTOBOOTH.options.map((o) => `${o.minutes} minutes ${formatRM(o.price)}`).join(" · ")}. Join the queue for the next free photobooth, or book a
-        time. Photobooth time is taken off your studio time and added to your visit bill.
+        {PHOTOBOOTH_RULE} Join the queue for the next free photobooth, or book a time.
       </p>
       <Suspense fallback={<p className="mt-6 text-ink-soft">Loading…</p>}>
         <Booth searchParams={props.searchParams} />
@@ -80,7 +79,7 @@ async function Booth({ searchParams }: { searchParams: PageProps<"/photobooth">[
           <form action={queueUp} className="mt-3 flex flex-wrap gap-2">
             {PHOTOBOOTH.options.map((o) => (
               <button key={o.minutes} type="submit" name="minutes" value={o.minutes} className="btn btn-primary !py-2">
-                {o.minutes} minutes · {formatRM(o.price)}
+                Join the queue · {o.minutes} minutes
               </button>
             ))}
           </form>
@@ -97,7 +96,7 @@ async function Booth({ searchParams }: { searchParams: PageProps<"/photobooth">[
           </label>
           <label className="font-semibold">How long
             <select name="len" defaultValue={String(minutes)} className="mt-1 block rounded-lg border border-line bg-white px-3 py-2 font-normal">
-              {PHOTOBOOTH.options.map((o) => <option key={o.minutes} value={o.minutes}>{o.minutes} minutes · {formatRM(o.price)}</option>)}
+              {PHOTOBOOTH.options.map((o) => <option key={o.minutes} value={o.minutes}>{o.minutes} minutes</option>)}
             </select>
           </label>
           <button type="submit" className="btn btn-ghost !py-2">Show times</button>

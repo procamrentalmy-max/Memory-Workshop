@@ -14,9 +14,9 @@ export const PRICING = {
   premiumPaper: [0, 0] as const, // all papers are free-flow, premium included
   graceMinutes: 15, // a new half hour is charged only once they're more than 15 minutes into it
   receiptPhoto: 3, // RM, a walk-in receipt photo print
-  photoSheet: 3.3, // RM per A4 photo sheet (an A4 photo print)
-  a5Print: 1.8, // RM, a single A5 photo print (or a photo strips sheet)
-  a4Print: 3.3, // RM, a single A4 photo print
+  photoSheet: 3.2, // RM per A4 photo sheet (an A4 photo print)
+  a5Print: 2.2, // RM, a single A5 photo print (or a photo strips sheet)
+  a4Print: 3.2, // RM, a single A4 photo print
   stickerA5: 4, // RM, sticker printing on an A5 sheet
   stickerA4: 7, // RM, sticker printing on an A4 sheet
   a4Colour: 1.5, // RM, an A4 colour print on plain paper
@@ -93,16 +93,21 @@ export const VISIT_KINDS: { id: VisitKind; name: string; short: string }[] = [
   { id: "scrapbook", name: "Scrapbook time", short: "Scrapbook" },
   { id: "jewellery", name: "Jewellery only (no studio time)", short: "Jewellery" },
 ];
-/** Two photobooth rooms, booked by the quarter hour. */
+/**
+ * Photobooths (two rooms, for staff), free with studio time: one 15-minute session per person, and its photo strip
+ * print is free. Another session only when nobody is waiting (its strips print at the usual A5 price).
+ */
 export const PHOTOBOOTH = {
   rooms: [1, 2] as const,
-  options: [{ minutes: 15, price: 10 }, { minutes: 30, price: 20 }] as const,
+  options: [{ minutes: 15, price: 0 }] as const,
   open: { from: "10:00", to: "22:00", closedDays: [1] as number[] }, // closed on Mondays (0 = Sunday)
 };
 export const boothPrice = (minutes: number) => PHOTOBOOTH.options.find((o) => o.minutes === minutes)?.price ?? 0;
-export const TIME_RULE = `Scrapbook time is RM${TIME_RATES.scrapbook.halfHour} per half hour or RM${TIME_RATES.scrapbook.hour} per hour. Jewellery making has no time charge: you only pay for the bracelet or necklace. The Full Memory Package (RM${FULL_MEMORY_PACKAGE.price}) includes the first hour, then RM${PRICING.extraHalfHour} per half hour. Photobooth time is taken off, and a new half hour starts counting only after ${PRICING.graceMinutes} minutes.`;
+export const TIME_RULE = `Scrapbook time is RM${TIME_RATES.scrapbook.halfHour} per half hour or RM${TIME_RATES.scrapbook.hour} per hour. Jewellery making has no time charge: you only pay for the bracelet or necklace. The Full Memory Package (RM${FULL_MEMORY_PACKAGE.price}) includes the first hour, then RM${PRICING.extraHalfHour} per half hour. The photobooth is free with your studio time. A new half hour starts counting only after ${PRICING.graceMinutes} minutes.`;
 
 /** Extra time, in plain words. */
+export const PHOTOBOOTH_RULE = `Free with your studio time: one ${PHOTOBOOTH.options[0].minutes}-minute photobooth session each, and your first photo strip print is on us. Want another go? Book again when there's no queue (extra strip prints ${formatRM(PRICING.a5Print)}).`;
+
 export const EXTRA_TIME_RULE = `Studio access (stationery and free-flow papers) comes with scrapbook making. For any other activity, or for more time, studio time is RM${PRICING.extraHalfHour} per 30 minutes (jewellery making has no time charge). There's no grace period, so we'll let you know when your time is up.`;
 /** Papers during studio time. */
 export const PAPER_RULE = "All papers are free-flow during your visit, including colourful card papers and premium papers.";
@@ -235,11 +240,11 @@ export const FAQS = [
   },
   {
     q: "How is my time counted?",
-    a: `From check-in to when you tap "I'm leaving". Photobooth time you bought is taken off. A new half hour is only charged once you're more than ${PRICING.graceMinutes} minutes into it, so packing up doesn't cost extra. After the package's hour, extra time is ${formatRM(PRICING.extraHalfHour)} per half hour.`,
+    a: `From check-in to when you tap "I'm leaving". The photobooth is free and doesn't change your time. A new half hour is only charged once you're more than ${PRICING.graceMinutes} minutes into it, so packing up doesn't cost extra. After the package's hour, extra time is ${formatRM(PRICING.extraHalfHour)} per half hour.`,
   },
   {
     q: "How do I book the photobooth?",
-    a: `Photobooths: 15 minutes ${formatRM(PHOTOBOOTH.options[0].price)}, 30 minutes ${formatRM(PHOTOBOOTH.options[1].price)}. Join the queue or book a time on our Photobooth page (scan the QR in the studio). Your page tells you which photobooth and when it's your turn.`,
+    a: `${PHOTOBOOTH_RULE} Join the queue or book a time on our Photobooth page (scan the QR in the studio). Your page tells you which photobooth and when it's your turn.`,
   },
   {
     q: "Can I use the stationery and papers?",

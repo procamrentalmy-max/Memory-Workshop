@@ -72,7 +72,7 @@ export async function StudioPanel({ checkin }: { checkin?: string }) {
                   </div>
                   <p className="text-xs text-ink-soft">
                     In at {time(v.startedAt)} · {VISIT_KINDS.find((k) => k.id === v.kind)!.name}
-                    {b.boothMinutes ? ` · photobooth ${b.boothMinutes} min taken off` : ""} · {b.lines.map((l) => `${l.label} ${l.amount < 0 ? "−" : ""}${formatRM(Math.abs(l.amount))}`).join(" · ")}
+                    {b.boothMinutes ? ` · photobooth ${b.boothMinutes} min (free)` : ""} · {b.lines.map((l) => `${l.label} ${l.amount < 0 ? "−" : ""}${formatRM(Math.abs(l.amount))}`).join(" · ")}
                   </p>
                   <VisitButtons visitId={v.id} customerId={v.customerId} kind={v.kind} state="open" />
                 </li>
