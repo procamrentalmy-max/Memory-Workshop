@@ -35,8 +35,8 @@ export function PrintOrder() {
         <p className="mt-4 text-sm text-ink-soft">Your order number</p>
         <p className="font-mono text-3xl font-bold tracking-wider">{state.reference}</p>
         <p className="mt-4 text-sm">
-          Your prints are added to your visit bill (prints that come with the Full Memory Package are taken off). You&apos;ll see it all
-          when you tap &ldquo;I&apos;m leaving&rdquo; on your page, and pay at the counter.
+          Pay at the counter when you collect them. Checked in? Then they&apos;re on your visit bill (prints that come with the Full Memory
+          Package are taken off), and you&apos;ll see it all when you tap &ldquo;I&apos;m leaving&rdquo; on your page.
         </p>
         <p className="mt-2 text-xs text-ink-soft">Your photos are deleted once you&apos;ve paid.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -110,7 +110,7 @@ export function PrintOrder() {
         <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
           <span className="text-sm text-ink-soft">
             A4 photo {formatRM(PRICING.photoSheet)}, photo strips {formatRM(PRICING.a5Print)}, stickers {formatRM(PRICING.stickerA5)} (A5) or{" "}
-            {formatRM(PRICING.stickerA4)} (A4): {formatRM(pagesPrice(pages))} in all, added to your visit bill.
+            {formatRM(PRICING.stickerA4)} (A4): {formatRM(pagesPrice(pages))} in all, paid at the counter.
           </span>
           <span className="shrink-0 font-display text-2xl font-semibold">{pages.length} sheet{pages.length === 1 ? "" : "s"} · {photos} photo{photos === 1 ? "" : "s"}</span>
         </div>

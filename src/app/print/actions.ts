@@ -1,6 +1,7 @@
 "use server";
 
 import { formatPhone, getSession } from "@/lib/accounts";
+import { DESIGN_TOOLS_OPEN_TO_ALL } from "@/lib/data";
 import { openVisit } from "@/lib/visits";
 import { pagesPrice, photoCount } from "@/lib/pricing";
 import { cleanPhotoPage } from "@/lib/sanitise";
@@ -35,7 +36,7 @@ export async function sendToPrint(_prev: PrintState, formData: FormData): Promis
   try {
     const session = await getSession().catch(() => null);
     const visit = session ? await openVisit(session.customer.id) : null;
-    if (!session || !visit) {
+    if (!DESIGN_TOOLS_OPEN_TO_ALL && (!session || !visit)) {
       return { status: "error", message: "Printing opens during your visit. Please check in at the front desk first (show the QR on your page)." };
     }
     const order: Order = { visit: null, pages, drinks: {} };
@@ -46,7 +47,8 @@ export async function sendToPrint(_prev: PrintState, formData: FormData): Promis
     const prints = pagesPrice(pages);
     const reference = await addWalkIn({
       name, tableLabel: table, order, totals: { session: 0, pages: prints, drinks: 0, total: prints },
-      customerId: session.customer.id, phone: formatPhone(session.customer.phone), visitId: visit.id,
+      ...(session ? { customerId: session.customer.id, phone: formatPhone(session.customer.phone) } : {}),
+      ...(visit ? { visitId: visit.id } : {}),
     });
     return { status: "success", reference, name, total: prints, photos: new Set(orderPhotoFiles(order)).size, sentIds: pages.map((p) => p.id) };
   } catch (e) {

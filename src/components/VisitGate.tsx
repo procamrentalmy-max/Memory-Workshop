@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { VisitKind } from "@/lib/data";
+import { DESIGN_TOOLS_OPEN_TO_ALL, type VisitKind } from "@/lib/data";
 
 export type VisitState = { loggedIn: boolean; name?: string; visit: { id: string; kind: VisitKind; startedAt: string } | null };
 
@@ -34,13 +34,14 @@ export function useVisit(): VisitState | null {
   }, []);
   return s;
 }
-export const visitActive = (s: VisitState | null) => !!s?.visit;
+export const visitActive = (s: VisitState | null) => DESIGN_TOOLS_OPEN_TO_ALL || !!s?.visit;
 
 /** Shows the design tools only during a visit; otherwise explains how to start one. */
 export function VisitGate({ children, tool }: { children: React.ReactNode; tool: string }) {
   const v = useVisit();
   const [slow, setSlow] = useState(false);
   useEffect(() => { const t = setTimeout(() => setSlow(true), 4000); return () => clearTimeout(t); }, []);
+  if (DESIGN_TOOLS_OPEN_TO_ALL) return <>{children}</>;
   if (!v) return <p className="text-ink-soft">{slow ? "Still checking… make sure you're online." : "Loading…"}</p>;
   if (v.visit) return <>{children}</>;
   return (

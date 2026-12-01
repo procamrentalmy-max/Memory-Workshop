@@ -72,6 +72,10 @@ export const SESSION_HOURS = 1;
 
 /* ───────────── Option C: timed visits ───────────── */
 
+/** For now the design tools (photo strips, photo prints, sticker maker) and printing are open to everyone, checked in or not.
+ *  Set to false to open them only during a visit again. */
+export const DESIGN_TOOLS_OPEN_TO_ALL = true;
+
 /** How a visit is charged. Staff choose it when they check the customer in. */
 export type VisitKind = "package" | "scrapbook" | "jewellery";
 export const FULL_MEMORY_PACKAGE = {
