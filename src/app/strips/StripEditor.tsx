@@ -19,6 +19,7 @@ import { STRIPS_DRAFT_KEY, releaseUnusedPhotos, usePhotoCleanup } from "../book/
 import { newId, setOrder, useOrder } from "../book/orderStore";
 import { uploadPhoto } from "../book/photos";
 import { useVisit, visitActive } from "@/components/VisitGate";
+import { useKiosk } from "@/components/Kiosk";
 import { fontStyle, loadFonts } from "./fonts";
 import { isRecolourable, measureText, stickerAspect } from "./render";
 import { StickerPanel } from "./StickerPanel";
@@ -62,7 +63,10 @@ export function StripEditor() {
 }
 
 function Editor({ order, editId }: { order: Order; editId: string | null }) {
-  const studio = visitActive(useVisit()); // during a visit: pages go straight to print
+  const kiosk = useKiosk(); // the café photobooth: stays on its own pages
+  const visit = useVisit();
+  const studio = kiosk || visitActive(visit); // during a visit: pages go straight to print
+  const printHref = kiosk ? "/cafe/print" : studio ? "/print" : "/book";
   const router = useRouter();
   const [draft, setDraftState] = useState<Draft>(() => {
     const page = editId ? order.pages.find((p) => p.id === editId && p.kind === "strips") : null;
@@ -247,7 +251,11 @@ function Editor({ order, editId }: { order: Order; editId: string | null }) {
     }));
     if (draft.editingId) {
       releaseUnusedPhotos();
-      return router.push(studio ? "/print" : "/book");
+      return router.push(printHref);
+    }
+    if (kiosk) {
+      try { window.localStorage.removeItem(STRIPS_DRAFT_KEY); } catch { /* storage blocked */ }
+      return router.push(printHref);
     }
     setAdded(true);
     setSelected(null);
@@ -374,22 +382,22 @@ function Editor({ order, editId }: { order: Order; editId: string | null }) {
             <div className="mt-3 rounded-xl bg-sage/15 p-3 text-sm">
               <p className="font-semibold text-[#3f5e41]">✓ Strips added to your order</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Link href={studio ? "/print" : "/book"} className="btn btn-primary !px-4 !py-2 text-sm">{studio ? "Send to print" : "View order"}</Link>
+                <Link href={printHref} className="btn btn-primary !px-4 !py-2 text-sm">{studio ? "Send to print" : "View order"}</Link>
                 <button type="button" onClick={() => setAdded(false)} className="btn btn-ghost !px-4 !py-2 text-sm">Make another</button>
               </div>
             </div>
           ) : (
             <>
               <button type="button" onClick={addToOrder} disabled={allPhotos.length === 0 || !!busy} className="btn btn-primary mt-3 w-full disabled:opacity-50">
-                {draft.editingId ? "Save changes" : studio ? "Add to my prints" : "Add to my order"}
+                {draft.editingId ? "Save changes" : kiosk ? "Done: send to print" : studio ? "Add to my prints" : "Add to my order"}
               </button>
               {allPhotos.length === 0 && <p className="mt-1 text-center text-xs text-ink-soft">Add at least one photo first.</p>}
-              {draft.editingId && <Link href={studio ? "/print" : "/book"} className="mt-2 block text-center text-sm text-ink-soft hover:text-accent">Cancel editing</Link>}
+              {draft.editingId && <Link href={printHref} className="mt-2 block text-center text-sm text-ink-soft hover:text-accent">Cancel editing</Link>}
             </>
           )}
           {order.pages.length > 0 && !added && (
             <p className="mt-2 text-center text-xs text-ink-soft">
-              {order.pages.length} page{order.pages.length === 1 ? "" : "s"} in your order · <Link href={studio ? "/print" : "/book"} className="underline">{studio ? "send to print" : "view"}</Link>
+              {order.pages.length} page{order.pages.length === 1 ? "" : "s"} in your order · <Link href={printHref} className="underline">{studio ? "send to print" : "view"}</Link>
             </p>
           )}
           {!draft.editingId && <button type="button" onClick={startOver} className="mt-2 text-xs font-semibold text-accent hover:underline">Start over</button>}

@@ -4,6 +4,8 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { STUDIO } from "@/lib/data";
+import { Suspense } from "react";
+import { SiteChrome } from "@/components/Kiosk";
 
 const display = Fraunces({ variable: "--font-display", subsets: ["latin"] });
 const body = Nunito_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -27,9 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${body.variable} ${hand.variable} h-full antialiased`}
     >
       <body className="paper-grain flex min-h-full flex-col font-sans">
-        <Header />
+        <Suspense fallback={null}><SiteChrome><Header /></SiteChrome></Suspense>
         <main className="flex-1">{children}</main>
-        <Footer />
+        <Suspense fallback={null}><SiteChrome><Footer /></SiteChrome></Suspense>
       </body>
     </html>
   );

@@ -9,11 +9,15 @@ import { pagesPrice, photoCount } from "@/lib/pricing";
 import { notePhotos, releaseUnusedPhotos } from "../book/devicePhotos";
 import { setOrder, useOrder } from "../book/orderStore";
 import { sendToPrint, type PrintState } from "./actions";
+import { useKiosk } from "@/components/Kiosk";
+import { useRouter } from "next/navigation";
 
 const isPhotoPage = (kind: string) => kind === "collage" || kind === "shapes" || kind === "strips" || kind === "stickers";
 
 export function PrintOrder() {
   const order = useOrder();
+  const kiosk = useKiosk(); // the café photobooth: only its own pages, and back to the start when done
+  const router = useRouter();
   const [state, action, pending] = useActionState<PrintState, FormData>(sendToPrint, { status: "idle" });
 
   // Once sent, those pages leave this device's order (their photos now belong to the studio's print order).
@@ -24,7 +28,29 @@ export function PrintOrder() {
     setOrder((o) => ({ ...o, pages: o.pages.filter((p) => !ids.includes(p.id)) }));
   }, [sentIds]);
 
+  // The café photobooth goes back to its welcome screen a while after sending.
+  useEffect(() => {
+    if (!kiosk || state.status !== "success") return;
+    const t = setTimeout(() => router.push("/cafe"), 60_000);
+    return () => clearTimeout(t);
+  }, [kiosk, state.status, router]);
+
   if (!order) return <p className="mt-6 text-ink-soft">Loading…</p>;
+
+  if (state.status === "success" && kiosk) {
+    return (
+      <div className="mt-6 rounded-[2rem] bg-white p-8 text-center shadow-sm">
+        <p className="text-5xl" aria-hidden>🖨️</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold">Sent to print, {state.name}!</h2>
+        <p className="mt-2 text-ink-soft">Your photo strips are on their way. Collect and pay at the counter.</p>
+        <p className="mt-4 text-sm text-ink-soft">Your order number</p>
+        <p className="font-mono text-3xl font-bold tracking-wider">{state.reference}</p>
+        <Link href="/cafe" className="mt-6 inline-block rounded-full bg-[#e8798f] px-8 py-3 font-display text-xl font-semibold text-white shadow-[0_5px_0_#c65b72]">
+          Done ♡
+        </Link>
+      </div>
+    );
+  }
 
   if (state.status === "success") {
     return (
@@ -61,6 +87,17 @@ export function PrintOrder() {
     }
   };
 
+  if (pages.length === 0 && kiosk) {
+    return (
+      <div className="mt-6 rounded-[2rem] bg-white p-8 text-center shadow-sm">
+        <p className="text-ink-soft">Nothing to print yet.</p>
+        <Link href="/cafe/booth" className="mt-4 inline-block rounded-full bg-[#e8798f] px-8 py-3 font-display text-xl font-semibold text-white shadow-[0_5px_0_#c65b72]">
+          Take photos
+        </Link>
+      </div>
+    );
+  }
+
   if (pages.length === 0) {
     return (
       <div className="mt-6 rounded-2xl bg-card p-6 shadow-sm">
@@ -83,16 +120,22 @@ export function PrintOrder() {
             <p className="mt-2 text-sm font-semibold">{pageLabel(p)}</p>
             <p className="text-xs text-ink-soft">{photoCount(p)} photo{photoCount(p) === 1 ? "" : "s"}</p>
             <div className="mt-1 flex gap-3 text-xs font-semibold">
-              <Link href={pageEditHref(p)} className="hover:underline">Edit</Link>
+              {kiosk ? (
+                p.kind === "strips" && <Link href={`/cafe/design?edit=${p.id}`} className="hover:underline">Edit</Link>
+              ) : (
+                <Link href={pageEditHref(p)} className="hover:underline">Edit</Link>
+              )}
               <button type="button" onClick={() => remove(p.id)} className="text-accent hover:underline">Remove</button>
             </div>
           </li>
         ))}
       </ul>
-      <p className="flex flex-wrap gap-4 text-sm font-semibold text-accent">
-        <Link href="/collage" className="underline">＋ Make another photo page</Link>
-        <Link href="/strips" className="underline">＋ Design photo strips</Link>
-      </p>
+      {!kiosk && (
+        <p className="flex flex-wrap gap-4 text-sm font-semibold text-accent">
+          <Link href="/collage" className="underline">＋ Make another photo page</Link>
+          <Link href="/strips" className="underline">＋ Design photo strips</Link>
+        </p>
+      )}
 
       <div className="rounded-2xl bg-card p-5 shadow-sm">
         <div className="grid gap-4 sm:grid-cols-2">

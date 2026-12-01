@@ -17,6 +17,8 @@ import { MenuUploader } from "./MenuUploader";
 import { BackgroundManager } from "./BackgroundManager";
 import { listBackgrounds } from "@/lib/backgrounds";
 import { PhotoCleanupButton } from "./PhotoCleanupButton";
+import { CafePhotoUploader } from "./CafePhotoUploader";
+import { currentCafePhoto } from "@/lib/cafePhoto";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
@@ -36,6 +38,32 @@ async function CafeMenuStatus() {
         )}
       </p>
       <MenuUploader hasMenu={Boolean(menu)} />
+    </div>
+  );
+}
+
+async function CafePhotoStatus() {
+  await connection();
+  const id = await currentCafePhoto();
+  const link = `${siteBase()}/cafe`;
+  return (
+    <div className="mt-4 flex flex-wrap items-start gap-6 rounded-2xl bg-card p-6 shadow-sm">
+      <div className="w-40 shrink-0 overflow-hidden rounded-xl bg-[#fbf4e6] ring-1 ring-line">
+        {id ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`/api/cafe-photo/${id}`} alt="The café photobooth picture" className="block w-full" />
+        ) : (
+          <p className="p-4 text-center text-xs text-ink-soft">No picture yet</p>
+        )}
+      </div>
+      <div className="min-w-0 flex-1 space-y-3">
+        <p className="text-sm">
+          The page:{" "}
+          <a href="/cafe" target="_blank" rel="noreferrer" className="font-semibold text-accent underline">{link}</a>{" "}
+          <CopyButton text={link} />
+        </p>
+        <CafePhotoUploader hasPhoto={Boolean(id)} />
+      </div>
     </div>
   );
 }
@@ -277,6 +305,15 @@ export default function AdminPage() {
       </div>
 
       <section className="mt-10">
+        <h2 className="font-display text-2xl font-semibold">Café photobooth page</h2>
+        <p className="mt-1 max-w-2xl text-sm text-ink-soft">
+          A page for the café&apos;s photobooth tablet, with no links to the rest of the site: your picture with an &ldquo;Enter Photobooth&rdquo;
+          button, then pick a filter, take 4 photos and design the strip. Any picture works; it&apos;s shown at its own shape.
+        </p>
+        <Suspense fallback={<p className="mt-4 text-ink-soft">Loading…</p>}><CafePhotoStatus /></Suspense>
+      </section>
+
+      <section className="mt-14">
         <h2 className="font-display text-2xl font-semibold">Café menu (PDF)</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
           Shown on the Shop &amp; Café page as a &ldquo;View our café menu&rdquo; button. Uploading a new one replaces the old one. PDF, under 4.4 MB.
