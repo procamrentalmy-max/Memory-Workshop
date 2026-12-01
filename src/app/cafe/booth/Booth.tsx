@@ -44,6 +44,7 @@ export function Booth() {
   const [step, setStep] = useState<Step>("filter");
   const [filter, setFilter] = useState<FilterId | undefined>(undefined);
   const [ready, setReady] = useState(false);
+  const [upright, setUpright] = useState(false); // the camera sends a tall picture (tablet held upright)
   const [error, setError] = useState("");
   const [sample, setSample] = useState<HTMLCanvasElement | null>(null);
   const [shots, setShots] = useState<HTMLCanvasElement[]>([]);
@@ -59,7 +60,11 @@ export function Booth() {
     Promise.resolve()
       .then(() => {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera");
-        return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        // The camera's whole picture, wide (4:3 is what front cameras see in full; we trim it to 3:2 ourselves).
+        return navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1440 }, aspectRatio: { ideal: 4 / 3 } },
+          audio: false,
+        });
       })
       .then(async (s) => {
         if (!alive) return s.getTracks().forEach((t) => t.stop());
@@ -88,6 +93,8 @@ export function Booth() {
       last = t;
       const v = videoRef.current, out = previewRef.current;
       if (!v || !out || !v.videoWidth) return;
+      const tall = v.videoHeight > v.videoWidth;
+      setUpright((was) => (was === tall ? was : tall));
       const frame = grab(v, PREVIEW_W);
       const f = filterRef.current;
       const ctx = out.getContext("2d")!;
@@ -173,6 +180,15 @@ export function Booth() {
         <video ref={videoRef} playsInline muted className="absolute h-px w-px opacity-0" />
         <canvas ref={previewRef} width={PREVIEW_W} height={Math.round(PREVIEW_W / ASPECT)} className="block h-full w-full" />
         {!ready && !error && <p className="absolute inset-0 grid place-items-center text-white/80">Opening the camera…</p>}
+        {ready && upright && count === null && (
+          <div className="absolute inset-0 grid place-items-center bg-[#2b2320]/85 p-6 text-center text-white">
+            <div>
+              <p className="text-5xl" aria-hidden>↻</p>
+              <p className="mt-2 font-display text-2xl font-semibold">Please turn the tablet sideways</p>
+              <p className="mt-1 text-sm text-white/80">Photos are taken wide, so everyone fits in.</p>
+            </div>
+          </div>
+        )}
         {count !== null && <p className="absolute inset-0 grid place-items-center font-display text-[9rem] font-bold text-white drop-shadow-lg">{count}</p>}
         {flash && <div className="absolute inset-0 bg-white" />}
         {step === "shoot" && (
@@ -205,7 +221,7 @@ export function Booth() {
           {!busy && shots.length === 0 && (
             <>
               <button type="button" onClick={() => setStep("filter")} className={`${pill} bg-white text-[#5b3a29]`}>← Change filter</button>
-              <button type="button" disabled={!ready} onClick={shoot} className={`${pill} bg-[#e8798f] text-white`}>📸 Start ({SHOTS} photos)</button>
+              <button type="button" disabled={!ready || upright} onClick={shoot} className={`${pill} bg-[#e8798f] text-white`}>📸 Start ({SHOTS} photos)</button>
             </>
           )}
           {shots.length > 0 && (
