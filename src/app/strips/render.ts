@@ -6,6 +6,7 @@ import { photoPlacement } from "@/lib/printing";
 import { decorationById, decorationSvg } from "@/lib/stripDecor";
 import { STRIP_MM, backgroundSrc, type FontId, type Strip, type StripBg, type StripElement, type StripText } from "@/lib/strips";
 import { canvasFont, loadFonts } from "./fonts";
+import { drawFrame } from "./frames";
 import { drawPattern } from "./patterns";
 
 /* ───────────── sticker library ───────────── */
@@ -178,6 +179,7 @@ export function drawStrip(ctx: CanvasRenderingContext2D, strip: Strip, k: number
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   drawBackground(ctx, strip.bg, k, opts);
+  if (strip.frame) drawFrame(ctx, strip.frame, strip.bg.c, k);
   for (const el of strip.els) drawElement(ctx, el, k, opts);
   ctx.restore();
 }

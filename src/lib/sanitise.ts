@@ -2,8 +2,8 @@
 import { MAX_COLLAGE_NODES, type CollageNode, type Orientation } from "./collage";
 import { MAX_FREE_POINTS, MAX_SHAPES, SHAPE_KIND_IDS, fitOnPage, type PhotoShape, type Pt, type ShapeKind } from "./shapes";
 import {
-  BG_ID_RE, FONT_IDS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PATTERN_IDS, STICKER_SRC_RE, STRIPS_PER_SHEET, STRIP_MM, isColour,
-  type FontId, type PatternId, type Strip, type StripBg, type StripElement,
+  BG_ID_RE, FONT_IDS, FRAME_IDS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PATTERN_IDS, STICKER_SRC_RE, STRIPS_PER_SHEET, STRIP_MM, isColour,
+  type FontId, type FrameId, type PatternId, type Strip, type StripBg, type StripElement,
 } from "./strips";
 import { FILTER_IDS, type FilterId } from "./filters";
 import { PHOTO_FILE_RE, type OrderPage, type PhotoFill } from "./types";
@@ -100,9 +100,11 @@ function cleanStrips(raw: unknown): Strip[] | null {
   const list = Array.isArray(raw) ? raw.slice(0, STRIPS_PER_SHEET) : [];
   if (list.length !== STRIPS_PER_SHEET) return null;
   return list.map((s) => {
-    const st = s as { bg?: unknown; els?: unknown } | null;
+    const st = s as { bg?: unknown; frame?: { id?: unknown; c?: unknown }; els?: unknown } | null;
     const els = (Array.isArray(st?.els) ? st.els.slice(0, MAX_STRIP_ELEMENTS) : []).flatMap((e, i) => cleanStripElement(e, i) ?? []);
-    return { bg: cleanBg(st?.bg), els };
+    const f = st?.frame;
+    const frame = f && FRAME_IDS.includes(String(f.id)) ? { frame: { id: f.id as FrameId, c: colour(f.c, "#ffffff") } } : {};
+    return { bg: cleanBg(st?.bg), ...frame, els };
   });
 }
 

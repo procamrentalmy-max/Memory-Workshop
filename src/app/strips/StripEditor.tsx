@@ -6,9 +6,9 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { PRICING, formatRM } from "@/lib/data";
 import { dpiQuality, photoDpi } from "@/lib/printing";
 import {
-  FONTS, LAYOUTS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PALETTE, PALETTES, PATTERNS, STRIPS_PER_SHEET, STRIP_MM, TEMPLATES,
-  applyLayout, backgroundSrc, captionY, cloneStrip, newElId, newStripSheet, stripPhotos,
-  type FontId, type LayoutId, type PatternId, type Strip, type StripBg, type StripElement, type StripPhoto, type StripSheet, type StripText,
+  FONTS, FRAMES, LAYOUTS, MAX_STRIP_ELEMENTS, MAX_TEXT_LENGTH, PALETTE, PALETTES, PATTERNS, STRIPS_PER_SHEET, STRIP_MM, TEMPLATES,
+  applyLayout, backgroundSrc, captionY, cloneStrip, frameColour, newElId, newStripSheet, stripPhotos,
+  type FontId, type LayoutId, type PatternId, type Strip, type StripBg, type StripFrame, type StripElement, type StripPhoto, type StripSheet, type StripText,
 } from "@/lib/strips";
 import { decorationById } from "@/lib/stripDecor";
 import type { FilterId } from "@/lib/filters";
@@ -347,7 +347,10 @@ function Editor({ order, editId }: { order: Order; editId: string | null }) {
               return next;
             })} />
           )}
-          {tab === "background" && <BackgroundTab bg={strip.bg} onChange={(bg) => setStrip((s) => ({ ...s, bg }))} />}
+          {tab === "background" && (
+            <BackgroundTab bg={strip.bg} frame={strip.frame} onChange={(bg) => setStrip((s) => ({ ...s, bg }))}
+              onFrame={(frame) => setStrip((s) => { const { frame: _f, ...rest } = s; void _f; return frame ? { ...rest, frame } : rest; })} />
+          )}
           {tab === "stickers" && <StickerPanel onPick={addSticker} />}
           {tab === "text" && (
             <TextTab
@@ -759,7 +762,9 @@ const loadStudioBgs = () => {
   return studioBgs;
 };
 
-const BackgroundTab = memo(function BackgroundTab({ bg, onChange }: { bg: StripBg; onChange: (bg: StripBg) => void }) {
+const BackgroundTab = memo(function BackgroundTab({ bg, frame, onChange, onFrame }: {
+  bg: StripBg; frame?: StripFrame; onChange: (bg: StripBg) => void; onFrame: (f: StripFrame | undefined) => void;
+}) {
   const [pictures, setPictures] = useState<{ id: string; label: string }[] | null>(null);
   const [palette, setPalette] = useState(0);
   const [showPics, setShowPics] = useState(24);
@@ -770,6 +775,36 @@ const BackgroundTab = memo(function BackgroundTab({ bg, onChange }: { bg: StripB
   const c2 = bg.kind === "pattern" || bg.kind === "gradient" ? bg.c2 : "#ffffff";
   return (
     <div className="space-y-4">
+      <div>
+        <h3 className="mb-1 text-xs font-semibold">Frames &amp; borders</h3>
+        <p className="mb-2 text-[11px] text-ink-soft">Goes on top of any background below.</p>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(2.6rem,1fr))] gap-1.5">
+          <button type="button" onClick={() => onFrame(undefined)} aria-pressed={!frame} title="No frame"
+            className={`grid h-16 place-items-center rounded bg-white text-[10px] font-semibold text-ink-soft ${!frame ? "ring-2 ring-accent" : "ring-1 ring-black/15"}`}>
+            None
+          </button>
+          {FRAMES.map((f) => {
+            // shown on the background's own colour (patterns and pictures would hide the frame's details)
+            const backdrop: StripBg = bg.kind === "solid" || bg.kind === "gradient" ? bg : { kind: "solid", c: bg.kind === "image" ? "#bdb2a5" : bg.c };
+            const on = frame?.id === f.id;
+            const look: StripFrame = { id: f.id, c: on ? frame.c : frameColour(f.id, bg) };
+            return (
+              <button key={f.id} type="button" title={f.label} aria-label={`Frame: ${f.label}`} aria-pressed={on}
+                onClick={() => onFrame(look)}
+                className={`relative h-16 overflow-hidden rounded ${on ? "ring-2 ring-accent" : "ring-1 ring-black/15"}`}>
+                {/* the top-left corner, zoomed in, so the frame's details show */}
+                <StripCanvas strip={{ bg: backdrop, frame: look, els: [] }} px={120} className="absolute left-0 top-0 block h-auto w-[200%] max-w-none" />
+              </button>
+            );
+          })}
+        </div>
+        {frame && (
+          <div className="mt-2">
+            <p className="mb-1 text-xs text-ink-soft">Frame colour</p>
+            <Swatches label="Frame colour" value={frame.c} onPick={(v) => v && onFrame({ ...frame, c: v })} />
+          </div>
+        )}
+      </div>
       {pictures && pictures.length > 0 && (
         <div>
           <h3 className="mb-1 text-xs font-semibold">Studio backgrounds</h3>

@@ -97,7 +97,62 @@ export type StripSticker = Placed & { kind: "sticker"; src: string; c?: string; 
 export type StripText = Placed & { kind: "text"; text: string; font: FontId; c: string; size: number; outline?: string };
 export type StripElement = StripPhoto | StripSticker | StripText;
 
-export type Strip = { bg: StripBg; els: StripElement[] };
+/** Frames and borders drawn over the background (under the photos), in one colour `c`. */
+export const FRAMES = [
+  { id: "solid", label: "Border", c: "#ffffff", alt: "#1b1b1b" },
+  { id: "thin", label: "Thin line", c: "#1b1b1b" },
+  { id: "double", label: "Double line", c: "#1b1b1b" },
+  { id: "stitch", label: "Stitched", c: "#ffffff", alt: "#1b1b1b" },
+  { id: "dots", label: "Dotted", c: "#ffffff", alt: "#e85d8f" },
+  { id: "rounded", label: "Rounded card", c: "#ffffff", alt: "#f8bbd0" },
+  { id: "scallop", label: "Scalloped", c: "#ffffff", alt: "#f8bbd0" },
+  { id: "wavy", label: "Wavy edge", c: "#ffffff", alt: "#bbdefb" },
+  { id: "zigzag", label: "Pinked edge", c: "#ffffff", alt: "#c8e6c9" },
+  { id: "lace", label: "Lace", c: "#ffffff", alt: "#e1bee7" },
+  { id: "torn", label: "Torn paper", c: "#ffffff", alt: "#d7ccc8" },
+  { id: "checks", label: "Check border", c: "#1b1b1b" },
+  { id: "gingham", label: "Gingham border", c: "#e85d8f" },
+  { id: "hearts", label: "Heart border", c: "#e85d8f" },
+  { id: "stars", label: "Star border", c: "#ffca28" },
+  { id: "film", label: "Film edges", c: "#1b1b1b" },
+  { id: "ticket", label: "Ticket notches", c: "#ffffff", alt: "#1b1b1b" },
+  { id: "corners", label: "Photo corners", c: "#1b1b1b" },
+] as const;
+export type FrameId = (typeof FRAMES)[number]["id"];
+export const FRAME_IDS: readonly string[] = FRAMES.map((f) => f.id);
+export type StripFrame = { id: FrameId; c: string };
+
+/** How light a #rrggbb colour is, 0 (black) to 1 (white). */
+function lightness(hex: string) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  if (!/^#[0-9a-f]{6}/i.test(hex) || Number.isNaN(n)) return 1;
+  const ch = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * ch(n >> 16) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+}
+/** A frame's starting colour on this background: its usual colour, or one that shows up if that would blend in. */
+export function frameColour(id: FrameId, bg: StripBg): string {
+  const f = FRAMES.find((x) => x.id === id) ?? FRAMES[0];
+  const L = lightness(bg.c), shows = (c: string) => Math.abs(lightness(c) - L) >= 0.25;
+  if (bg.kind === "image" || shows(f.c)) return f.c;
+  if (L <= 0.4) return "#ffffff";
+  if ("alt" in f && shows(f.alt)) return f.alt;
+  return deeper(bg.c);
+}
+/** A richer, mid tone of the same hue as a pale #rrggbb colour (near-greys get ink black). */
+function deeper(hex: string) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l0 = (max + min) / 2;
+  const s0 = d === 0 ? 0 : d / (1 - Math.abs(2 * l0 - 1));
+  if (s0 < 0.12) return "#1b1b1b";
+  const h = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+  const s = Math.min(0.62, Math.max(0.45, s0)), l = 0.64;
+  const a = s * Math.min(l, 1 - l);
+  const f = (k: number) => { const t = (k + h / 30) % 12; return l - a * Math.max(-1, Math.min(t - 3, 9 - t, 1)); };
+  return "#" + [f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+}
+
+export type Strip = { bg: StripBg; frame?: StripFrame; els: StripElement[] };
 export type StripSheet = { strips: Strip[] }; // always STRIPS_PER_SHEET strips, left to right
 
 /** Fonts for text (loaded from Google Fonts by the editor; see app/strips/fonts.ts). */
@@ -182,6 +237,7 @@ const tpl = (id: string, label: string, bg: StripBg, layout: LayoutId, extra: Om
   const els = base.els.map((e) => (e.kind === "photo" ? { ...e, radius: 0, ...frame } : e));
   return { id, label, strip: { bg, els: [...els, ...extra.map((e) => ({ ...e, id: newElId() }) as StripElement)] } };
 };
+const framed = (t: StripTemplate, frame: StripFrame): StripTemplate => ({ ...t, strip: { ...t.strip, frame } });
 const txt = (text: string, font: FontId, c: string, y: number, size: number, extra: Partial<StripText> = {}): Omit<StripText, "id"> =>
   ({ kind: "text", text, font, c, size, x: STRIP_MM.w / 2, y, w: 40, h: size, rot: 0, ...extra });
 const stk = (src: string, x: number, y: number, w: number, rot = 0, c?: string, h = w): Omit<StripSticker, "id"> =>
@@ -212,6 +268,24 @@ export const TEMPLATES: StripTemplate[] = [
   tpl("hearts", "Hearts", { kind: "pattern", pattern: "hearts", c: "#ffffff", c2: "#f9c6d3" }, "4", [
     txt("xoxo", "shrikhand", "#d81b60", 140.5, 8),
   ], { radius: 2 }),
+  framed(tpl("scallop", "Scalloped", { kind: "solid", c: "#f6c3d2" }, "4", [
+    txt("sweet as pie", "caveat", "#c2185b", 140.4, 7.5), stk("deco:heart", 45, 143, 4.5, 12, "#e85d8f"),
+  ], { radius: 1.5 }), { id: "scallop", c: "#ffffff" }),
+  framed(tpl("cinema", "Cinema film", { kind: "solid", c: "#f4efe6" }, "4", [
+    txt("TAKE ONE", "bebas", "#1b1b1b", 140.2, 8), stk("noto.objects:clapper-board", 45.5, 140, 6, 10),
+  ]), { id: "film", c: "#1b1b1b" }),
+  framed(tpl("stitched", "Stitched", { kind: "pattern", pattern: "gingham", c: "#e3f2fd", c2: "#90caf9" }, "3", [
+    txt("picnic day", "gaegu", "#1565c0", 136, 8.5, { x: 24 }), stk("fe.food:strawberry", 46, 141, 6.5, 12),
+  ], { radius: 2, border: "#ffffff" }), { id: "stitch", c: "#1565c0" }),
+  framed(tpl("lace", "Lace", { kind: "solid", c: "#dfc2ea" }, "4", [
+    txt("forever", "vibes", "#6a1b9a", 140.2, 8),
+  ], { radius: 1 }), { id: "lace", c: "#ffffff" }),
+  framed(tpl("torn", "Torn paper", { kind: "pattern", pattern: "grid", c: "#e6d9c4", c2: "#c9b79c" }, "3big", [
+    stk("deco:washi-stripes", 26.25, 4, 22, -5, "#8d6e63", 6), txt("field notes", "typewriter", "#4e342e", 126, 7),
+  ]), { id: "torn", c: "#ffffff" }),
+  framed(tpl("stars", "Star border", { kind: "gradient", c: "#1a237e", c2: "#4a148c" }, "4", [
+    txt("shine on", "yellowtail", "#fff59d", 140.5, 7.5),
+  ], { radius: 1.5 }), { id: "stars", c: "#ffca28" }),
 ];
 
 /** Every photo on the sheet (photos copied to several strips count once per strip). */
@@ -225,4 +299,4 @@ export function newStripSheet(): StripSheet {
 }
 
 /** A copy of a strip with fresh element ids. */
-export const cloneStrip = (s: Strip): Strip => ({ bg: { ...s.bg }, els: s.els.map((e) => ({ ...e, id: newElId() })) });
+export const cloneStrip = (s: Strip): Strip => ({ bg: { ...s.bg }, ...(s.frame ? { frame: { ...s.frame } } : {}), els: s.els.map((e) => ({ ...e, id: newElId() })) });
