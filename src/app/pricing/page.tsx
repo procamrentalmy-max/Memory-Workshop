@@ -7,7 +7,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Walk in and pay for your time: the RM32 Full Memory Package with the first hour, scrapbook time from RM9 per half hour, jewellery making with no time charge (bracelet RM11, necklace RM19, both RM28), and two photobooth rooms from RM10.",
+  description: "Walk in and pay for your time: the RM32 Full Memory Package with the first hour, scrapbook time from RM9 per half hour, jewellery making with no time charge (bracelet RM11, necklace RM19, both RM28), and photobooths from RM10.",
 };
 
 const TAPES = ["#c4553a", "#e0a93b", "#7d9a7e", "#3d5a80", "#5e3c2b"];
@@ -65,7 +65,7 @@ export default function PricingPage() {
         <span className="washi -top-2 left-8 -rotate-2" style={{ ["--tape" as string]: "#e0a93b" }} />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl font-semibold">Photobooth · two rooms</h2>
+            <h2 className="font-display text-2xl font-semibold">Photobooths</h2>
             <p className="mt-1 text-sm text-ink-soft">Join the queue or book a time online. Then design your photo strips with 34 filters and thousands of stickers.</p>
           </div>
           <Link href="/photobooth" className="btn btn-ghost !py-2">Book or queue</Link>

@@ -14,7 +14,7 @@ const TOOLS = [
   { href: "/strips", title: "Photo strips", text: "Design your photobooth strips" },
   { href: "/collage", title: "A4 photo prints", text: "Collages and photo shapes" },
   { href: "/stickers", title: "Stickers", text: "Cut out photos, print stickers" },
-  { href: "/photobooth", title: "Photobooth", text: "Book a room or join the queue" },
+  { href: "/photobooth", title: "Photobooth", text: "Book a time or join the queue" },
 ];
 
 /** The visit on the customer's page: the check-in QR, the visit going on, or the bill to pay. */
@@ -111,7 +111,7 @@ function BoothList({ booth }: { booth: BoothBooking[] }) {
     <ul className="mt-3 space-y-1 text-sm">
       {live.map((b) => (
         <li key={b.id} className="rounded-lg bg-mustard/15 px-3 py-2">
-          <strong>Photobooth Room {b.room}</strong> · {b.minutes} min · {b.status === "in_room" ? "you're in now" : `at ${time(b.startsAt)}`}
+          <strong>Photobooth {b.room}</strong> · {b.minutes} min · {b.status === "in_room" ? "you're in now" : `at ${time(b.startsAt)}`}
         </li>
       ))}
     </ul>

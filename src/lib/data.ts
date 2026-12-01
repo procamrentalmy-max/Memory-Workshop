@@ -239,7 +239,7 @@ export const FAQS = [
   },
   {
     q: "How do I book the photobooth?",
-    a: `We have two photobooth rooms: 15 minutes ${formatRM(PHOTOBOOTH.options[0].price)}, 30 minutes ${formatRM(PHOTOBOOTH.options[1].price)}. Join the queue or book a time on our Photobooth page (scan the QR in the studio). Your page tells you your room and when it's your turn.`,
+    a: `Photobooths: 15 minutes ${formatRM(PHOTOBOOTH.options[0].price)}, 30 minutes ${formatRM(PHOTOBOOTH.options[1].price)}. Join the queue or book a time on our Photobooth page (scan the QR in the studio). Your page tells you which photobooth and when it's your turn.`,
   },
   {
     q: "Can I use the stationery and papers?",

@@ -11,7 +11,7 @@ import { bookTime, cancelMine, queueUp } from "./actions";
 
 export const metadata: Metadata = {
   title: "Photobooth",
-  description: "Book one of our two photobooth rooms or join the queue: 15 minutes RM10, 30 minutes RM20.",
+  description: "Book a photobooth or join the queue: 15 minutes RM10, 30 minutes RM20.",
 };
 
 const KL = "Asia/Kuala_Lumpur";
@@ -24,18 +24,18 @@ const nextOpenDays = () => Array.from({ length: 8 }, (_, i) => klDate(new Date(D
 const isTurn = (b: BoothBooking) => b.status === "booked" && new Date(b.startsAt).getTime() - Date.now() < 2 * 60000;
 
 const MESSAGES: Record<string, string> = {
-  queued: "You're in the queue. We'll show your room and time below.",
-  booked: "Booked! Your room and time are below.",
+  queued: "You're in the queue. We'll show your photobooth and time below.",
+  booked: "Booked! Your photobooth and time are below.",
   cancelled: "Cancelled.",
 };
 
 export default function PhotoboothPage(props: PageProps<"/photobooth">) {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
-      <p className="font-hand text-2xl text-accent">two rooms</p>
+      <p className="font-hand text-2xl text-accent">smile!</p>
       <h1 className="font-display text-3xl font-semibold sm:text-4xl">Photobooth</h1>
       <p className="mt-2 text-ink-soft">
-        {PHOTOBOOTH.options.map((o) => `${o.minutes} minutes ${formatRM(o.price)}`).join(" · ")}. Join the queue for the next free room, or book a
+        {PHOTOBOOTH.options.map((o) => `${o.minutes} minutes ${formatRM(o.price)}`).join(" · ")}. Join the queue for the next free photobooth, or book a
         time. Photobooth time is taken off your studio time and added to your visit bill.
       </p>
       <Suspense fallback={<p className="mt-6 text-ink-soft">Loading…</p>}>
@@ -75,7 +75,7 @@ async function Booth({ searchParams }: { searchParams: PageProps<"/photobooth">[
 
       <section className="mt-8 rounded-2xl bg-card p-5 shadow-sm">
         <h2 className="font-display text-xl font-semibold">Join the queue</h2>
-        <p className="mt-1 text-sm text-ink-soft">{openToday ? "We'll give you the next free room today." : "The photobooth is closed today."}</p>
+        <p className="mt-1 text-sm text-ink-soft">{openToday ? "We'll give you the next free photobooth today." : "The photobooth is closed today."}</p>
         {openToday && (
           <form action={queueUp} className="mt-3 flex flex-wrap gap-2">
             {PHOTOBOOTH.options.map((o) => (
@@ -130,8 +130,8 @@ function MyBooking({ b }: { b: BoothBooking }) {
     <li className={`rounded-xl p-4 text-sm shadow-sm ${b.status === "in_room" ? "bg-sage/20" : "bg-card"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>
-          <strong className="text-base">Room {b.room}</strong> · {b.minutes} minutes ·{" "}
-          {b.status === "in_room" ? "you're in the room now" : `${day === klDate() ? "today" : dayName(day)} at ${time(b.startsAt)}`}
+          <strong className="text-base">Photobooth {b.room}</strong> · {b.minutes} minutes ·{" "}
+          {b.status === "in_room" ? "you're in the photobooth now" : `${day === klDate() ? "today" : dayName(day)} at ${time(b.startsAt)}`}
         </p>
         {b.status === "booked" && (
           <form action={cancelMine}>
@@ -141,9 +141,9 @@ function MyBooking({ b }: { b: BoothBooking }) {
         )}
       </div>
       {isTurn(b) ? (
-        <p className="mt-2 rounded-lg bg-accent px-3 py-2 text-center font-semibold text-white">It&apos;s your turn: please go to Room {b.room} now</p>
+        <p className="mt-2 rounded-lg bg-accent px-3 py-2 text-center font-semibold text-white">It&apos;s your turn: please go to Photobooth {b.room} now</p>
       ) : b.status === "booked" ? (
-        <p className="mt-1 text-xs text-ink-soft">{b.queued ? "From the queue: " : ""}please be at Room {b.room} a minute before your time. This page updates by itself.</p>
+        <p className="mt-1 text-xs text-ink-soft">{b.queued ? "From the queue: " : ""}please be at Photobooth {b.room} a minute before your time. This page updates by itself.</p>
       ) : null}
     </li>
   );

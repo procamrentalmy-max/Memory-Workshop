@@ -21,7 +21,7 @@ const KL = "Asia/Kuala_Lumpur";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-MY", { timeZone: KL, day: "numeric", month: "short", year: "numeric" });
 
 const ACTIONS = [
-  { href: "/photobooth", title: "Photobooth", text: "Book a room or join the queue" },
+  { href: "/photobooth", title: "Photobooth", text: "Book a time or join the queue" },
   { href: "/pricing", title: "Prices", text: "Time, packages and prints" },
   { href: "/shop", title: "Shop & café", text: "Drinks, pastries and supplies" },
   { href: "/me#visit", title: "My visit", text: "Check-in QR, time and bill" },
