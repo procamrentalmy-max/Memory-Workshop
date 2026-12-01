@@ -7,8 +7,9 @@ import { STUDIO } from "@/lib/data";
 
 const NAV = [
   { href: "/pricing", label: "Pricing" },
+  { href: "/collage", label: "Photo collage" },
+  { href: "/strips", label: "Photo strips" },
   { href: "/photobooth", label: "Photobooth" },
-  { href: "/strips", label: "Create" },
   { href: "/shop", label: "Shop & Café" },
   { href: "/me", label: "My page" },
 ];
