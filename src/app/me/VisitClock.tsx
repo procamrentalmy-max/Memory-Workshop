@@ -23,7 +23,7 @@ export function VisitClock({ startedAt, kind, boothMinutes }: { startedAt: strin
     <div className="text-right">
       <p className="font-display text-3xl font-semibold tabular-nums">{minutesLabel(mins)}</p>
       <p className="text-xs text-ink-soft">
-        {kind === "package" && mins < 60 ? `${left} min until your hour's up (+${PRICING.graceMinutes} min grace)` : `next half hour starts counting in ${left} min`}
+        {kind === "jewellery" ? "No studio time charged for jewellery making" : kind === "package" && mins < 60 ? `${left} min until your hour's up (+${PRICING.graceMinutes} min grace)` : `next half hour starts counting in ${left} min`}
       </p>
     </div>
   );

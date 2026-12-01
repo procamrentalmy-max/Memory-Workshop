@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DRINKS, FAQS, FULL_MEMORY_PACKAGE, NFC_PRICES, PHOTOBOOTH, PRICING, TIME_RATES, TIME_RULE, formatRM } from "@/lib/data";
+import { BRACELETS, DRINKS, FAQS, FULL_MEMORY_PACKAGE, NFC_PRICES, PHOTOBOOTH, PRICING, TIME_RATES, TIME_RULE, formatRM } from "@/lib/data";
 
 const STEPS = [
   { n: "01", title: "Walk in", text: "No booking needed. Create your account on your phone if it's your first time." },
@@ -73,6 +73,10 @@ export default function Home() {
                   <span className="font-display text-xl font-semibold">{formatRM(r.halfHour)}<span className="text-xs font-normal text-ink-soft"> /30 min</span></span>
                 </li>
               ))}
+              <li className="flex items-baseline justify-between gap-4 py-2.5">
+                <span><span className="font-semibold">Jewellery making</span><span className="block text-xs text-ink-soft">no time charge · necklace {formatRM(BRACELETS[1].price)} · both {formatRM(BRACELETS[2].price)}</span></span>
+                <span className="font-display text-xl font-semibold">{formatRM(BRACELETS[0].price)}<span className="text-xs font-normal text-ink-soft"> bracelet</span></span>
+              </li>
               <li className="flex items-baseline justify-between gap-4 py-2.5">
                 <span><span className="font-semibold">Photobooth</span><span className="block text-xs text-ink-soft">2 rooms · 30 minutes {formatRM(PHOTOBOOTH.options[1].price)}</span></span>
                 <span className="font-display text-xl font-semibold">{formatRM(PHOTOBOOTH.options[0].price)}<span className="text-xs font-normal text-ink-soft"> /15 min</span></span>

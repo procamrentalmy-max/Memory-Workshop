@@ -35,12 +35,14 @@ export type BillInput = {
 export function billFor({ kind, minutesIn, booth, prints = [], includedPrints }: BillInput): Bill {
   const boothMinutes = booth.reduce((n, b) => n + b.minutes, 0);
   const included = kind === "package" ? FULL_MEMORY_PACKAGE.minutes : 0;
-  const chargedMinutes = Math.max(0, Math.floor(minutesIn) - boothMinutes - included);
+  const chargedMinutes = kind === "jewellery" ? 0 : Math.max(0, Math.floor(minutesIn) - boothMinutes - included);
   const halfHours = halfHoursFor(chargedMinutes);
   const lines: BillLine[] = [];
   if (kind === "package") {
     lines.push({ label: FULL_MEMORY_PACKAGE.name, amount: FULL_MEMORY_PACKAGE.price, note: "Includes the first hour" });
     if (halfHours) lines.push({ label: `Extra time: ${plural(halfHours, "half hour")}`, amount: halfHours * PRICING.extraHalfHour });
+  } else if (kind === "jewellery") {
+    lines.push({ label: "Jewellery making", amount: 0, note: "No studio time charged" });
   } else {
     const r = TIME_RATES[kind];
     const hours = Math.floor(halfHours / 2), halves = halfHours % 2;
@@ -58,6 +60,7 @@ export function billFor({ kind, minutesIn, booth, prints = [], includedPrints }:
 
 /** When the next half hour will start being charged (minutes from check-in), for "time left" on the customer's page. */
 export function nextChargeAt(kind: VisitKind, boothMinutes: number, minutesIn: number) {
+  if (kind === "jewellery") return Infinity;
   const included = kind === "package" ? FULL_MEMORY_PACKAGE.minutes : 0;
   const studio = Math.max(0, minutesIn - boothMinutes - included);
   const halves = halfHoursFor(studio);

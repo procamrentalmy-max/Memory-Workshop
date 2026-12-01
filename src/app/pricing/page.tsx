@@ -7,7 +7,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Walk in and pay for your time: the RM32 Full Memory Package with the first hour, scrapbook time from RM9 per half hour, jewellery making from RM11, and two photobooth rooms from RM10.",
+  description: "Walk in and pay for your time: the RM32 Full Memory Package with the first hour, scrapbook time from RM9 per half hour, jewellery making with no time charge (bracelet RM11, necklace RM19, both RM28), and two photobooth rooms from RM10.",
 };
 
 const TAPES = ["#c4553a", "#e0a93b", "#7d9a7e", "#3d5a80", "#5e3c2b"];
@@ -40,13 +40,21 @@ export default function PricingPage() {
             <h2 className="font-display text-2xl font-semibold">{TIME_RATES[k].name}</h2>
             <p className="mt-3 font-display text-4xl font-semibold">{formatRM(TIME_RATES[k].halfHour)}</p>
             <p className="text-sm text-ink-soft">per half hour · {formatRM(TIME_RATES[k].hour)} per hour</p>
-            <p className="mt-4 text-sm">
-              {k === "scrapbook"
-                ? "Stationery, cutters, tapes, stamps and all the papers you need."
-                : "Our jewellery-making set: beads, charms and cords for bracelets and necklaces."}
-            </p>
+            <p className="mt-4 text-sm">Stationery, cutters, tapes, stamps and all the papers you need.</p>
           </section>
         ))}
+        <section className="relative flex flex-col rounded-2xl bg-card p-7 shadow-sm">
+          <span className="washi -top-2 left-8 rotate-2" style={{ ["--tape" as string]: TAPES[2] }} />
+          <h2 className="font-display text-2xl font-semibold">Jewellery making</h2>
+          <p className="mt-3 font-display text-4xl font-semibold">{formatRM(BRACELETS[0].price)}</p>
+          <p className="text-sm text-ink-soft">a bracelet · no studio time charged</p>
+          <ul className="mt-4 space-y-1.5 text-sm">
+            {BRACELETS.map((b) => (
+              <li key={b.name} className="flex justify-between gap-2"><span>{b.name}</span><span className="font-semibold">{formatRM(b.price)}</span></li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm">Beads, charms and cords from our jewellery-making set. Take as long as you like.</p>
+        </section>
       </div>
       <p className="mt-4 max-w-3xl text-sm text-ink-soft">
         How time is counted: from check-in to when you leave, minus your photobooth time. A new half hour is charged only once you&apos;re

@@ -68,8 +68,7 @@ export default function ShopPage() {
         <h2 className="mt-1 font-display text-3xl font-semibold">Stationery &amp; free-flow papers</h2>
         <p className="mt-2 max-w-2xl text-ink-soft">
           Everything below comes with your studio time: scrapbook time is {formatRM(TIME_RATES.scrapbook.halfHour)} per half hour
-          ({formatRM(TIME_RATES.scrapbook.hour)} per hour), jewellery making {formatRM(TIME_RATES.jewellery.halfHour)} (
-          {formatRM(TIME_RATES.jewellery.hour)} per hour), or the {FULL_MEMORY_PACKAGE.name} with the first hour for{" "}
+          ({formatRM(TIME_RATES.scrapbook.hour)} per hour), or the {FULL_MEMORY_PACKAGE.name} with the first hour for{" "}
           {formatRM(FULL_MEMORY_PACKAGE.price)}. All papers are free-flow, premium included. Free-flow water and a pastry tasting every
           hour come free with every visit.
         </p>

@@ -11,7 +11,6 @@ export const STUDIO = {
 
 export const PRICING = {
   extraHalfHour: 7, // RM per 30 minutes after the Full Memory Package's hour
-  jewelleryAccess: 4, // (Option B) RM on top of studio time for jewellery making
   premiumPaper: [0, 0] as const, // all papers are free-flow, premium included
   graceMinutes: 15, // a new half hour is charged only once they're more than 15 minutes into it
   receiptPhoto: 3, // RM, a walk-in receipt photo print
@@ -81,15 +80,14 @@ export const FULL_MEMORY_PACKAGE = {
   minutes: 60,
   includes: ["1 hour of studio time", "A badge", "An accordion booklet", "2 NFC tags", "A magnet", "1 A5 sticker print", "1 A5 photo print"],
 };
-/** Studio time without the package: per half hour, or per hour (two half hours). */
-export const TIME_RATES: Record<Exclude<VisitKind, "package">, { name: string; halfHour: number; hour: number }> = {
+/** Studio time without the package: per half hour, or per hour (two half hours). Jewellery making has no time charge. */
+export const TIME_RATES: Record<"scrapbook", { name: string; halfHour: number; hour: number }> = {
   scrapbook: { name: "Scrapbook time", halfHour: 9, hour: 16 },
-  jewellery: { name: "Jewellery making", halfHour: 11, hour: 19 },
 };
 export const VISIT_KINDS: { id: VisitKind; name: string; short: string }[] = [
   { id: "package", name: "Full Memory Package", short: "Package" },
   { id: "scrapbook", name: "Scrapbook time", short: "Scrapbook" },
-  { id: "jewellery", name: "Jewellery making", short: "Jewellery" },
+  { id: "jewellery", name: "Jewellery only (no studio time)", short: "Jewellery" },
 ];
 /** Two photobooth rooms, booked by the quarter hour. */
 export const PHOTOBOOTH = {
@@ -98,10 +96,10 @@ export const PHOTOBOOTH = {
   open: { from: "10:00", to: "22:00", closedDays: [1] as number[] }, // closed on Mondays (0 = Sunday)
 };
 export const boothPrice = (minutes: number) => PHOTOBOOTH.options.find((o) => o.minutes === minutes)?.price ?? 0;
-export const TIME_RULE = `Scrapbook time is RM${TIME_RATES.scrapbook.halfHour} per half hour or RM${TIME_RATES.scrapbook.hour} per hour; jewellery making RM${TIME_RATES.jewellery.halfHour} per half hour or RM${TIME_RATES.jewellery.hour} per hour. The Full Memory Package (RM${FULL_MEMORY_PACKAGE.price}) includes the first hour, then RM${PRICING.extraHalfHour} per half hour. Photobooth time is taken off, and a new half hour starts counting only after ${PRICING.graceMinutes} minutes.`;
+export const TIME_RULE = `Scrapbook time is RM${TIME_RATES.scrapbook.halfHour} per half hour or RM${TIME_RATES.scrapbook.hour} per hour. Jewellery making has no time charge: you only pay for the bracelet or necklace. The Full Memory Package (RM${FULL_MEMORY_PACKAGE.price}) includes the first hour, then RM${PRICING.extraHalfHour} per half hour. Photobooth time is taken off, and a new half hour starts counting only after ${PRICING.graceMinutes} minutes.`;
 
 /** Extra time, in plain words. */
-export const EXTRA_TIME_RULE = `Studio access (stationery and free-flow papers) comes with scrapbook making. For any other activity, or for more time, studio time is RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery making). There's no grace period, so we'll let you know when your time is up.`;
+export const EXTRA_TIME_RULE = `Studio access (stationery and free-flow papers) comes with scrapbook making. For any other activity, or for more time, studio time is RM${PRICING.extraHalfHour} per 30 minutes (jewellery making has no time charge). There's no grace period, so we'll let you know when your time is up.`;
 /** Papers during studio time. */
 export const PAPER_RULE = "All papers are free-flow during your visit, including colourful card papers and premium papers.";
 
@@ -137,11 +135,11 @@ export type Product = {
 export const priceLabel = (p: Pick<Product, "price" | "maxPrice">) =>
   p.maxPrice ? `${formatRM(p.price)}–${formatRM(p.maxPrice).replace(/^RM/, "")}` : p.price === 0 ? "Free" : formatRM(p.price);
 
-/** Bracelets and necklaces, sold at the studio. */
+/** Bracelets and necklaces you make at the studio. No studio time is charged for making them. */
 export const BRACELETS: Product[] = [
-  { name: "Bracelet", price: 5 },
-  { name: "2 bracelets", price: 8 },
-  { name: "Necklace", price: 15 },
+  { name: "Bracelet", price: 11 },
+  { name: "Necklace", price: 19 },
+  { name: "Bracelet + necklace", price: 28 },
 ];
 
 /**
@@ -229,7 +227,7 @@ export const SEED_COUPON = "Every drink at the regular price comes with a seed p
 export const FAQS = [
   {
     q: "How does it work?",
-    a: `Walk in, no booking needed. Show the check-in QR on your page at the front desk and your time starts. Choose the ${FULL_MEMORY_PACKAGE.name} (${formatRM(FULL_MEMORY_PACKAGE.price)}: 1 hour plus a badge, an accordion booklet, 2 NFC tags, a magnet, an A5 sticker print and an A5 photo print), scrapbook time (${formatRM(TIME_RATES.scrapbook.halfHour)} per half hour, ${formatRM(TIME_RATES.scrapbook.hour)} per hour) or jewellery making (${formatRM(TIME_RATES.jewellery.halfHour)} / ${formatRM(TIME_RATES.jewellery.hour)}). When you leave, tap "I'm leaving" and your page adds it all up.`,
+    a: `Walk in, no booking needed. Show the check-in QR on your page at the front desk and your time starts. Choose the ${FULL_MEMORY_PACKAGE.name} (${formatRM(FULL_MEMORY_PACKAGE.price)}: 1 hour plus a badge, an accordion booklet, 2 NFC tags, a magnet, an A5 sticker print and an A5 photo print), scrapbook time (${formatRM(TIME_RATES.scrapbook.halfHour)} per half hour, ${formatRM(TIME_RATES.scrapbook.hour)} per hour), or come to make jewellery: no time charge, just ${formatRM(BRACELETS[0].price)} a bracelet, ${formatRM(BRACELETS[1].price)} a necklace or ${formatRM(BRACELETS[2].price)} for both. When you leave, tap "I'm leaving" and your page adds it all up.`,
   },
   {
     q: "How is my time counted?",

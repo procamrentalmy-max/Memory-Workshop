@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { formatPhone, getCustomer } from "@/lib/accounts";
-import { FULL_MEMORY_PACKAGE, TIME_RATES, VISIT_KINDS, formatRM } from "@/lib/data";
+import { BRACELETS, FULL_MEMORY_PACKAGE, TIME_RATES, VISIT_KINDS, formatRM } from "@/lib/data";
 import { customerFromCheckinCode, openVisit } from "@/lib/visits";
 import { checkIn } from "./actions";
 
@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: "Worker · Check in", robots: { index
 
 const price = (id: string) =>
   id === "package" ? `${formatRM(FULL_MEMORY_PACKAGE.price)} with the first hour, then RM7 per half hour`
+    : id === "jewellery" ? `No time charge. Bracelet ${formatRM(BRACELETS[0].price)}, necklace ${formatRM(BRACELETS[1].price)}, both ${formatRM(BRACELETS[2].price)}, added at the till`
     : `${formatRM(TIME_RATES[id as "scrapbook"].halfHour)} per half hour, ${formatRM(TIME_RATES[id as "scrapbook"].hour)} per hour`;
 
 /** Staff scanned a customer's check-in QR: choose how the visit is charged and start the clock. */

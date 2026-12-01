@@ -33,7 +33,7 @@ function Section({ n, title, children }: { n: number; title: string; children: R
 }
 
 export default function SopPage() {
-  const sc = TIME_RATES.scrapbook, jw = TIME_RATES.jewellery;
+  const sc = TIME_RATES.scrapbook;
   const [b15, b30] = PHOTOBOOTH.options;
   const monthly = storage("Monthly"), year = storage("1 year"), three = storage("3 years"), ten = storage("10 years");
   return (
@@ -61,7 +61,8 @@ export default function SopPage() {
             Could you open your page and show me the check-in QR? You can choose the {FULL_MEMORY_PACKAGE.name} for{" "}
             {formatRM(FULL_MEMORY_PACKAGE.price)}: one hour with a badge, an accordion booklet, 2 NFC tags, a magnet, an A5 sticker print
             and an A5 photo print. Or pay by time: scrapbooking is {formatRM(sc.halfHour)} per half hour or {formatRM(sc.hour)} an hour,
-            and jewellery making {formatRM(jw.halfHour)} per half hour or {formatRM(jw.hour)} an hour.
+            and jewellery making has no time charge: a bracelet is {formatRM(bracelet("Bracelet").price)}, a necklace{" "}
+            {formatRM(bracelet("Necklace").price)}, or both for {formatRM(bracelet("Bracelet + necklace").price)}.
           </Say>
           <Say>
             Your time runs from now until you tap &ldquo;I&apos;m leaving&rdquo; on your page. Photobooth time is taken off, and you
@@ -118,8 +119,8 @@ export default function SopPage() {
 
         <Section n={6} title="Bracelets & necklaces">
           <Say>
-            Bracelets are {formatRM(bracelet("Bracelet").price)}, or 2 for {formatRM(bracelet("2 bracelets").price)}. Necklaces are{" "}
-            {formatRM(bracelet("Necklace").price)}. Jewellery-making time is {formatRM(jw.halfHour)} per half hour.
+            A bracelet is {formatRM(bracelet("Bracelet").price)} and a necklace {formatRM(bracelet("Necklace").price)}, or make both
+            for {formatRM(bracelet("Bracelet + necklace").price)}. There&apos;s no studio time charge for jewellery making, so take your time.
           </Say>
         </Section>
 
