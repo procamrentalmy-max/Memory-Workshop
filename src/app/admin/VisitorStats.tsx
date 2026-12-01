@@ -5,6 +5,7 @@ type Row = { visitors: number; views: number };
 type Stats = Row & {
   today_visitors: number; today_views: number;
   countries: (Row & { country: string })[]; pages: (Row & { path: string })[]; daily: (Row & { day: string })[];
+  hours: (Row & { hour: number })[]; recent: { at: string; visitor: string; path: string; country: string }[];
 };
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
@@ -58,16 +59,46 @@ export async function VisitorStats({ days }: { days: number }) {
         </div>
       )}
 
+      <Hours hours={s.hours} />
+
       <div className="grid gap-4 md:grid-cols-2">
         <Table title="By country" head={["Country", "People", "Pages"]}
           rows={s.countries.map((c) => [`${flag(c.country)} ${countryName(c.country)}`, c.visitors, c.views])} />
         <Table title="By page" head={["Page", "People", "Times opened"]}
           rows={s.pages.map((p) => [PAGE_NAMES[p.path] ?? p.path, p.visitors, p.views])} />
       </div>
+      <Table title="Latest visits (Malaysia time)" head={["Time", "Who", "Country", "Page"]}
+        rows={s.recent.map((r) => [klTime(r.at), `#${r.visitor}`, `${flag(r.country)} ${countryName(r.country)}`, PAGE_NAMES[r.path] ?? r.path])} />
       <p className="text-xs text-ink-soft">
-        People = different phones or computers (one person on two devices counts twice). Studio staff pages aren&apos;t counted. Only the
-        country is kept, never names or IP addresses. Counting started on 1 Dec 2026.
+        People = different phones or computers (one person on two devices counts twice); &ldquo;Who&rdquo; is a random code for each one, so
+        you can see the same person coming back. Not counted: studio staff pages, anyone logged in as admin or staff, test browsers and
+        search-engine bots. Only the country is kept, never names or IP addresses. Times are Malaysia time. Counting started on 1 Dec 2026.
       </p>
+    </div>
+  );
+}
+
+const klTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-MY", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+const hourLabel = (h: number) => `${((h + 11) % 12) + 1}${h < 12 ? "am" : "pm"}`;
+
+/** When people visit: people per hour of the day (Malaysia time), midnight to midnight. */
+function Hours({ hours }: { hours: Stats["hours"] }) {
+  if (hours.length === 0) return null;
+  const byHour = Array.from({ length: 24 }, (_, h) => hours.find((x) => x.hour === h) ?? { hour: h, visitors: 0, views: 0 });
+  const max = Math.max(1, ...byHour.map((h) => h.visitors));
+  const busiest = [...byHour].sort((a, b) => b.visitors - a.visitors)[0];
+  return (
+    <div className="rounded-2xl bg-card p-4 shadow-sm">
+      <p className="text-sm font-semibold">What time they visit <span className="font-normal text-ink-soft">· busiest: {hourLabel(busiest.hour)}–{hourLabel((busiest.hour + 1) % 24)}</span></p>
+      <div className="mt-3 flex h-28 items-end gap-0.5" role="img" aria-label="People by hour of the day">
+        {byHour.map((h) => (
+          <div key={h.hour} className="flex h-full flex-1 flex-col justify-end" title={`${hourLabel(h.hour)}: ${h.visitors} people, ${h.views} pages`}>
+            <div className={`rounded-t ${h.visitors ? "bg-sage" : "bg-line"}`} style={{ height: `${h.visitors ? Math.max(4, (h.visitors / max) * 100) : 2}%` }} />
+          </div>
+        ))}
+      </div>
+      <p className="mt-1 flex justify-between text-[11px] text-ink-soft"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></p>
     </div>
   );
 }

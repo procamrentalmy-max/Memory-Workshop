@@ -24,6 +24,7 @@ export function VisitTracker() {
   const path = usePathname();
   useEffect(() => {
     if (!path || /^\/(admin|admin-login|worker)(\/|$)/.test(path)) return;
+    if (navigator.webdriver) return; // automated test browsers don't count
     const body = JSON.stringify({ visitor: visitorId(), path });
     if (!navigator.sendBeacon?.("/api/track", new Blob([body], { type: "application/json" }))) {
       fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
