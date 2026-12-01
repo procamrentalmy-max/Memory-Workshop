@@ -59,7 +59,7 @@ export default function SopPage() {
           <p><strong>Check them in:</strong> they open their page (the &ldquo;P&rdquo; icon); it shows a check-in QR. Scan it with the studio phone, choose what they&apos;re here for, and press <strong>Start their visit</strong>.</p>
           <Say>
             Could you open your page and show me the check-in QR? You can choose the {FULL_MEMORY_PACKAGE.name} for{" "}
-            {formatRM(FULL_MEMORY_PACKAGE.price)}: one hour with a badge, an accordion booklet, 2 NFC tags, a magnet, an A5 sticker print
+            {formatRM(FULL_MEMORY_PACKAGE.price)}: one hour with a badge or a magnet, an accordion booklet, 2 NFC tags, an A5 sticker print
             and an A5 photo print. Or pay by time: scrapbooking is {formatRM(sc.halfHour)} per half hour or {formatRM(sc.hour)} an hour,
             and jewellery making has no time charge: a bracelet is {formatRM(bracelet("Bracelet").price)}, a necklace{" "}
             {formatRM(bracelet("Necklace").price)}, or both for {formatRM(bracelet("Bracelet + necklace").price)}.

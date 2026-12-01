@@ -82,7 +82,7 @@ export const FULL_MEMORY_PACKAGE = {
   name: "Full Memory Package",
   price: 32,
   minutes: 60,
-  includes: ["1 hour of studio time", "A badge", "An accordion booklet", "2 NFC tags", "A magnet", "1 A5 sticker print", "1 A5 photo print"],
+  includes: ["1 hour of studio time", "A badge or a magnet", "An accordion booklet", "2 NFC tags", "1 A5 sticker print", "1 A5 photo print"],
 };
 /** Studio time without the package: per half hour, or per hour (two half hours). Jewellery making has no time charge. */
 export const TIME_RATES: Record<"scrapbook", { name: string; halfHour: number; hour: number }> = {
@@ -231,7 +231,7 @@ export const SEED_COUPON = "Every drink at the regular price comes with a seed p
 export const FAQS = [
   {
     q: "How does it work?",
-    a: `Walk in, no booking needed. Show the check-in QR on your page at the front desk and your time starts. Choose the ${FULL_MEMORY_PACKAGE.name} (${formatRM(FULL_MEMORY_PACKAGE.price)}: 1 hour plus a badge, an accordion booklet, 2 NFC tags, a magnet, an A5 sticker print and an A5 photo print), scrapbook time (${formatRM(TIME_RATES.scrapbook.halfHour)} per half hour, ${formatRM(TIME_RATES.scrapbook.hour)} per hour), or come to make jewellery: no time charge, just ${formatRM(BRACELETS[0].price)} a bracelet, ${formatRM(BRACELETS[1].price)} a necklace or ${formatRM(BRACELETS[2].price)} for both. When you leave, tap "I'm leaving" and your page adds it all up.`,
+    a: `Walk in, no booking needed. Show the check-in QR on your page at the front desk and your time starts. Choose the ${FULL_MEMORY_PACKAGE.name} (${formatRM(FULL_MEMORY_PACKAGE.price)}: 1 hour plus a badge or a magnet, an accordion booklet, 2 NFC tags, an A5 sticker print and an A5 photo print), scrapbook time (${formatRM(TIME_RATES.scrapbook.halfHour)} per half hour, ${formatRM(TIME_RATES.scrapbook.hour)} per hour), or come to make jewellery: no time charge, just ${formatRM(BRACELETS[0].price)} a bracelet, ${formatRM(BRACELETS[1].price)} a necklace or ${formatRM(BRACELETS[2].price)} for both. When you leave, tap "I'm leaving" and your page adds it all up.`,
   },
   {
     q: "How is my time counted?",

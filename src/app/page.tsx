@@ -64,7 +64,7 @@ export default function Home() {
             <p className="font-hand text-2xl text-accent">pay for your time</p>
             <ul className="mt-2 divide-y divide-dashed divide-line">
               <li className="flex items-baseline justify-between gap-4 py-2.5">
-                <span><span className="font-semibold">{FULL_MEMORY_PACKAGE.name}</span><span className="block text-xs text-ink-soft">1 hour + badge, booklet, 2 NFC, magnet, stickers, photo</span></span>
+                <span><span className="font-semibold">{FULL_MEMORY_PACKAGE.name}</span><span className="block text-xs text-ink-soft">1 hour + badge or magnet, booklet, 2 NFC, stickers, photo</span></span>
                 <span className="font-display text-xl font-semibold">{formatRM(FULL_MEMORY_PACKAGE.price)}</span>
               </li>
               {Object.values(TIME_RATES).map((r) => (
@@ -142,7 +142,7 @@ export default function Home() {
             <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl">NFC keychains &amp; magnets that play your video</h2>
             <p className="mt-2 max-w-2xl text-ink-soft">
               Tap one with any phone to play your music or a video of up to 1 minute, no app needed. The{" "}
-              {FULL_MEMORY_PACKAGE.name} includes a magnet and 2 NFC tags, with 2 months of free storage. NFC tags from{" "}
+              {FULL_MEMORY_PACKAGE.name} includes 2 NFC tags and a badge or a magnet, with 2 months of free storage. NFC tags from{" "}
               {formatRM(cheapestNfc)}.
             </p>
           </div>
