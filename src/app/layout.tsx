@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { STUDIO } from "@/lib/data";
 import { Suspense } from "react";
 import { SiteChrome } from "@/components/Kiosk";
+import { VisitTracker } from "@/components/VisitTracker";
 
 const display = Fraunces({ variable: "--font-display", subsets: ["latin"] });
 const body = Nunito_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}><SiteChrome><Header /></SiteChrome></Suspense>
         <main className="flex-1">{children}</main>
         <Suspense fallback={null}><SiteChrome><Footer /></SiteChrome></Suspense>
+        <Suspense fallback={null}><VisitTracker /></Suspense>
       </body>
     </html>
   );

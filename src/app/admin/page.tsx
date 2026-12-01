@@ -19,6 +19,7 @@ import { listBackgrounds } from "@/lib/backgrounds";
 import { PhotoCleanupButton } from "./PhotoCleanupButton";
 import { CafePhotoUploader } from "./CafePhotoUploader";
 import { LogoutButton } from "../admin-login/LogoutButton";
+import { VisitorStats } from "./VisitorStats";
 import { currentCafePhoto } from "@/lib/cafePhoto";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -297,7 +298,27 @@ async function BookingList() {
   );
 }
 
-export default function AdminPage() {
+const RANGES = [1, 7, 30, 90] as const;
+
+async function Visitors({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
+  const d = Number((await searchParams).days);
+  const days = (RANGES as readonly number[]).includes(d) ? d : 30;
+  return (
+    <>
+      <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Period">
+        {RANGES.map((r) => (
+          <a key={r} href={`/admin?days=${r}`} aria-current={r === days ? "true" : undefined}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${r === days ? "bg-ink text-paper" : "bg-card text-ink-soft ring-1 ring-line"}`}>
+            {r === 1 ? "Today" : `Last ${r} days`}
+          </a>
+        ))}
+      </div>
+      <VisitorStats days={days} />
+    </>
+  );
+}
+
+export default function AdminPage(props: PageProps<"/admin">) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -309,6 +330,12 @@ export default function AdminPage() {
       </div>
 
       <section className="mt-10">
+        <h2 className="font-display text-2xl font-semibold">Visitors</h2>
+        <p className="mt-1 max-w-2xl text-sm text-ink-soft">How many people opened the website, from which country, and how many pages they opened.</p>
+        <Suspense fallback={<p className="mt-4 text-ink-soft">Loading…</p>}><Visitors searchParams={props.searchParams} /></Suspense>
+      </section>
+
+      <section className="mt-14">
         <h2 className="font-display text-2xl font-semibold">Café photobooth page</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
           A page for the café&apos;s photobooth tablet, with no links to the rest of the site: your picture with an &ldquo;Enter Photobooth&rdquo;
