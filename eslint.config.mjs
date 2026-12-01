@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Supabase edge functions run on Deno, not Next.js.
     "supabase/**",
+    // MediaPipe's own files, copied from node_modules at build time.
+    "public/mediapipe/**",
   ]),
 ]);
 
