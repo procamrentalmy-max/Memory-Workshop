@@ -51,7 +51,11 @@ function r2Storage(): TagStorage | null {
       await Promise.all(keys.map((k) => client.fetch(objectUrl(k), { method: "DELETE" })));
     },
     async put(key, bytes, contentType) {
-      const res = await client.fetch(objectUrl(key), { method: "PUT", body: bytes as BodyInit, headers: { "Content-Type": contentType } });
+      // R2 needs the size up front (411 "Length Required" otherwise), so send a Blob with an explicit Content-Length.
+      const body = new Blob([bytes as BlobPart], { type: contentType });
+      const res = await client.fetch(objectUrl(key), {
+        method: "PUT", body, headers: { "Content-Type": contentType, "Content-Length": String(body.size) },
+      });
       if (!res.ok) throw new Error(`Upload to storage failed (${res.status}).`);
     },
     async get(key) {
