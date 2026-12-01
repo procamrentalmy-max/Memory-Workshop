@@ -40,7 +40,7 @@ export default function PricingPage() {
             <h2 className="font-display text-2xl font-semibold">{TIME_RATES[k].name}</h2>
             <p className="mt-3 font-display text-4xl font-semibold">{formatRM(TIME_RATES[k].halfHour)}</p>
             <p className="text-sm text-ink-soft">per half hour · {formatRM(TIME_RATES[k].hour)} per hour</p>
-            <p className="mt-4 text-sm">Stationery, cutters, tapes, stamps and all the papers you need.</p>
+            <p className="mt-4 text-sm">Tapes, ribbons, stickers, frames, magazines, papers and everything you need to create a stunning scrapbook page.</p>
           </section>
         ))}
         <section className="relative flex flex-col rounded-2xl bg-card p-7 shadow-sm">
