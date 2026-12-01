@@ -170,15 +170,17 @@ export function Booth() {
 
   const pill = "rounded-full px-7 py-3 font-display text-xl font-semibold shadow-[0_5px_0_rgba(0,0,0,0.15)] transition-transform active:translate-y-1 disabled:opacity-50";
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-16">
-      <p className="text-center font-hand text-2xl text-[#b0785c]">
+    // Sideways (landscape): everything fits on one screen, no scrolling: the camera on top, a sliding row of filters below.
+    <div className="mx-auto max-w-3xl px-4 pb-16 landscape:flex landscape:h-[calc(100dvh-3.75rem)] landscape:max-w-none landscape:flex-col landscape:pb-3">
+      <p className="text-center font-hand text-2xl text-[#b0785c] landscape:text-xl landscape:leading-tight">
         {step === "filter" ? "1 · pick your look" : step === "shoot" ? "2 · strike a pose" : step === "review" ? "3 · happy with these?" : "just a moment…"}
       </p>
 
-      {/* camera (always on; hidden while reviewing) */}
-      <div className={`relative mx-auto mt-3 overflow-hidden rounded-[1.75rem] bg-[#2b2320] shadow-xl ring-8 ring-white ${step === "review" || step === "saving" ? "hidden" : ""}`} style={{ aspectRatio: `${ASPECT}` }}>
+      {/* camera (always on; hidden while reviewing). Sideways it takes the height that's left and keeps its shape. */}
+      <div className={step === "review" || step === "saving" ? "hidden" : "mt-3 landscape:mt-2 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:items-center landscape:justify-center"}>
+      <div className="relative mx-auto overflow-hidden rounded-[1.75rem] bg-[#2b2320] shadow-xl ring-8 ring-white landscape:h-full landscape:max-w-full landscape:rounded-3xl landscape:ring-4" style={{ aspectRatio: `${ASPECT}` }}>
         <video ref={videoRef} playsInline muted className="absolute h-px w-px opacity-0" />
-        <canvas ref={previewRef} width={PREVIEW_W} height={Math.round(PREVIEW_W / ASPECT)} className="block h-full w-full" />
+        <canvas ref={previewRef} width={PREVIEW_W} height={Math.round(PREVIEW_W / ASPECT)} className="block h-full w-full object-cover" />
         {!ready && !error && <p className="absolute inset-0 grid place-items-center text-white/80">Opening the camera…</p>}
         {ready && upright && count === null && (
           <div className="absolute inset-0 grid place-items-center bg-[#2b2320]/85 p-6 text-center text-white">
@@ -197,27 +199,31 @@ export function Booth() {
           </p>
         )}
       </div>
+      </div>
 
       {error && <p className="mt-4 rounded-xl bg-accent/10 p-3 text-center font-semibold text-accent" role="alert">{error}</p>}
 
       {step === "filter" && (
-        <>
-          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-2.5">
-            <FilterThumb label="Original" sample={sample} on={!filter} onClick={() => setFilter(undefined)} />
-            {FILTERS.map((f) => (
-              <FilterThumb key={f.id} label={f.label} filter={f.id} sample={sample} on={filter === f.id} onClick={() => setFilter(f.id)} />
-            ))}
+        <div className="landscape:mt-3 landscape:flex landscape:shrink-0 landscape:items-center landscape:gap-3">
+          {/* upright: a grid; sideways: one row to slide left and right */}
+          <div className="landscape:min-w-0 landscape:flex-1 landscape:snap-x landscape:scroll-px-2 landscape:overflow-x-auto landscape:px-2 landscape:pb-1 landscape:pt-2">
+            <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-2.5 landscape:mt-0 landscape:flex landscape:w-max">
+              <FilterThumb label="Original" sample={sample} on={!filter} onClick={() => setFilter(undefined)} />
+              {FILTERS.map((f) => (
+                <FilterThumb key={f.id} label={f.label} filter={f.id} sample={sample} on={filter === f.id} onClick={() => setFilter(f.id)} />
+              ))}
+            </div>
           </div>
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center landscape:mt-0 landscape:shrink-0">
             <button type="button" disabled={!ready} onClick={() => setStep("shoot")} className={`${pill} bg-[#e8798f] text-white`}>
-              Next: take photos →
+              Next →
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {step === "shoot" && (
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex shrink-0 flex-wrap justify-center gap-3 landscape:mt-3">
           {!busy && shots.length === 0 && (
             <>
               <button type="button" onClick={() => setStep("filter")} className={`${pill} bg-white text-[#5b3a29]`}>← Change filter</button>
@@ -234,10 +240,10 @@ export function Booth() {
 
       {(step === "review" || step === "saving") && (
         <>
-          <div className="mx-auto mt-3 grid max-w-xl grid-cols-2 gap-3">
+          <div className="mx-auto mt-3 grid max-w-xl grid-cols-2 gap-3 landscape:my-auto landscape:max-w-5xl landscape:grid-cols-4">
             {shots.map((c, i) => <Still key={i} shot={c} filter={filter} className="w-full rounded-2xl shadow-md ring-8 ring-white" />)}
           </div>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex shrink-0 flex-wrap justify-center gap-3 landscape:mt-3">
             {step === "saving" ? (
               <p className="font-semibold text-[#5b3a29]">{saving}</p>
             ) : (
@@ -261,7 +267,7 @@ function FilterThumb({ label, filter, sample, on, onClick }: { label: string; fi
     c.getContext("2d")!.drawImage(filter ? filtered(sample, sample.width, sample.height, filter) : sample, 0, 0, c.width, c.height);
   }, [sample, filter]);
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} className="text-center">
+    <button type="button" onClick={onClick} aria-pressed={on} className="text-center landscape:w-24 landscape:shrink-0 landscape:snap-start">
       <canvas ref={ref} width={THUMB * 2} height={Math.round((THUMB * 2) / ASPECT)}
         className={`block w-full rounded-xl bg-[#f1e6d2] ${on ? "ring-4 ring-[#e8798f] ring-offset-2 ring-offset-[#fbf4e6]" : "ring-1 ring-black/10"}`} />
       <span className={`mt-1 block truncate text-xs ${on ? "font-bold text-[#c65b72]" : "text-[#7a6253]"}`}>{label}</span>
