@@ -5,13 +5,13 @@ import { formatRM, to12h } from "@/lib/data";
 import { layout } from "@/lib/collage";
 import { orderPhotoFiles } from "@/lib/orderPhotos";
 import { orderPackages, photoCount } from "@/lib/pricing";
-import { PHOTO_KEEP_DAYS, getBookings, getCafeMenu, getPhotoCleanupReport, getStudioCode } from "@/lib/store";
+import { PHOTO_KEEP_DAYS, getBookings, getCafeMenu, getPhotoCleanupReport } from "@/lib/store";
 import { siteFileSrc } from "@/lib/types";
 import { listTags, tagStats } from "@/lib/tags";
 import { tagStorage } from "@/lib/tagStorage";
 import { TAG_LENGTHS, lengthLabel } from "@/lib/tagFormat";
 import { qrSvg, siteBase } from "@/lib/siteUrl";
-import { changeStudioCode, createTagBatch, removeTagVideo, toggleTag } from "./actions";
+import { createTagBatch, removeTagVideo, toggleTag } from "./actions";
 import { CopyButton } from "./CopyButton";
 import { MenuUploader } from "./MenuUploader";
 import { BackgroundManager } from "./BackgroundManager";
@@ -71,26 +71,30 @@ async function PhotoCleanup() {
 }
 
 /** The QR code for the studio's tables: opens the photo pages in "at the studio" mode. */
+/** QR codes to print for the studio: tables (check in and open the tools) and the photobooth queue. */
 async function StudioQr() {
   await connection();
-  const code = await getStudioCode();
-  const url = `${await siteBase()}/collage?studio=${code}`;
-  const svg = await qrSvg(url);
+  const base = await siteBase();
+  const codes = [
+    { file: "table-qr-my-page.svg", title: "Tables: check in & make things", text: "Opens the customer's page: their check-in QR, then photo strips, prints and stickers.", url: `${base}/me` },
+    { file: "photobooth-qr.svg", title: "Photobooth: book or join the queue", text: "Put this by the photobooth rooms and the front desk.", url: `${base}/photobooth` },
+  ];
+  const svgs = await Promise.all(codes.map((c) => qrSvg(c.url)));
   return (
-    <div className="mt-4 flex flex-wrap items-start gap-6 rounded-xl border border-line bg-card p-4">
-      <div className="w-44 shrink-0 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label="QR code for the studio's tables" dangerouslySetInnerHTML={{ __html: svg }} />
-      <div className="min-w-0 flex-1 text-sm">
-        <p className="font-semibold">Scan to make a photo page</p>
-        <p className="mt-1 break-all font-mono text-xs text-ink-soft">{url}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <a download="studio-qr-code.svg" href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} className="btn btn-primary !px-4 !py-2 text-sm">
-            Download QR code
-          </a>
-          <form action={changeStudioCode}>
-            <button className="text-xs font-semibold text-accent hover:underline">Change code (old QR codes stop working)</button>
-          </form>
+    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      {codes.map((c, i) => (
+        <div key={c.file} className="flex items-start gap-4 rounded-xl border border-line bg-card p-4">
+          <div className="w-32 shrink-0 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label={`QR code: ${c.title}`} dangerouslySetInnerHTML={{ __html: svgs[i] }} />
+          <div className="min-w-0 text-sm">
+            <p className="font-semibold">{c.title}</p>
+            <p className="mt-1 text-xs text-ink-soft">{c.text}</p>
+            <p className="mt-1 break-all font-mono text-xs text-ink-soft">{c.url}</p>
+            <a download={c.file} href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgs[i])}`} className="btn btn-primary mt-3 !px-4 !py-2 text-sm">
+              Download QR code
+            </a>
+          </div>
         </div>
-      </div>
+      ))}
     </div>
   );
 }
@@ -293,11 +297,10 @@ export default function AdminPage() {
       </section>
 
       <section className="mt-14">
-        <h2 className="font-display text-2xl font-semibold">In-store QR code</h2>
+        <h2 className="font-display text-2xl font-semibold">In-store QR codes</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
-          Print this for your tables. Customers who scan it make photo pages on their phone and press
-          <strong> Send to print</strong>: no booking, they pay at the counter. Their order appears on the worker page
-          straight away. Only this code can send print orders, so random visitors online can&apos;t.
+          Print these for the studio. Design tools and printing open only during a customer&apos;s visit (after staff scan their
+          check-in QR), so people online can&apos;t send print orders.
         </p>
         <Suspense fallback={<p className="mt-4 text-ink-soft">Loading…</p>}><StudioQr /></Suspense>
       </section>

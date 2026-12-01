@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import { VisitForm } from "../VisitForm";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Choose Your Time",
-  description: "Choose the day and time you'd like to come in.",
-};
-
-export default function TimeStep() {
-  return <VisitForm />;
+/** Online booking of visits is paused (walk-in only); the photobooth is booked on /photobooth. */
+export default function OldBookingStep() {
+  redirect("/book");
 }

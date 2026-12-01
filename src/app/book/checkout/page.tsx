@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { CheckoutForm } from "./CheckoutForm";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Details & Payment" };
-
-export default function CheckoutPage() {
-  return <CheckoutForm />;
+/** Online booking of visits is paused (walk-in only); the photobooth is booked on /photobooth. */
+export default function OldBookingStep() {
+  redirect("/book");
 }

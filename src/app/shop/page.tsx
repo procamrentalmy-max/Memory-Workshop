@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BADGES, BRACELETS, DRINKS, FREE_SUPPLIES, NFC_PRICES, NFC_RULE, NFC_STORAGE, PASTRIES, PRICING, SEED_COUPON, SHOP, formatRM, priceLabel } from "@/lib/data";
+import { BADGES, BRACELETS, DRINKS, FREE_SUPPLIES, NFC_PRICES, NFC_RULE, NFC_STORAGE, PASTRIES, SEED_COUPON, SHOP, formatRM, priceLabel, TIME_RATES, FULL_MEMORY_PACKAGE } from "@/lib/data";
 import { getCafeMenu } from "@/lib/store";
 import { siteFileSrc, type CafeMenu } from "@/lib/types";
 
@@ -67,9 +67,11 @@ export default function ShopPage() {
         <p className="font-hand text-2xl text-[#3f5e41]">studio time</p>
         <h2 className="mt-1 font-display text-3xl font-semibold">Stationery &amp; free-flow papers</h2>
         <p className="mt-2 max-w-2xl text-ink-soft">
-          Studio time is {formatRM(PRICING.extraHalfHour)} per 30 minutes ({formatRM(PRICING.extraHalfHour + PRICING.jewelleryAccess)} with
-          jewellery making), with everything below; it comes with scrapbook making. Papers are free-flow, including colourful card
-          papers; premium papers are RM0.50–1.00 per A4 sheet. Free-flow water and a pastry tasting every hour come free with every visit.
+          Everything below comes with your studio time: scrapbook time is {formatRM(TIME_RATES.scrapbook.halfHour)} per half hour
+          ({formatRM(TIME_RATES.scrapbook.hour)} per hour), jewellery making {formatRM(TIME_RATES.jewellery.halfHour)} (
+          {formatRM(TIME_RATES.jewellery.hour)} per hour), or the {FULL_MEMORY_PACKAGE.name} with the first hour for{" "}
+          {formatRM(FULL_MEMORY_PACKAGE.price)}. All papers are free-flow, premium included. Free-flow water and a pastry tasting every
+          hour come free with every visit.
         </p>
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {FREE_SUPPLIES.map((g) => (
@@ -156,7 +158,7 @@ export default function ShopPage() {
       </div>
 
       <p className="mt-6 text-sm text-ink-soft">
-        Prices are a guide and may change. <Link href="/book" className="font-semibold text-accent underline">Book a session</Link>
+        Prices are a guide and may change. <Link href="/me" className="font-semibold text-accent underline">Start your visit</Link>
       </p>
     </div>
   );

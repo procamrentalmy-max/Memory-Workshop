@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ACTIVITIES, BADGES, BRACELETS, DRINKS, EXTRA_TIME_RULE, FREE_PERKS, PAPER_RULE, NFC_PRICES, NFC_RULE, NFC_STORAGE, PACKAGES, PASTRIES, PRICING,
-  SEED_COUPON, SHOP, formatRM, priceLabel,
+  BADGES, BRACELETS, DRINKS, FREE_PERKS, FULL_MEMORY_PACKAGE, NFC_PRICES, NFC_RULE, NFC_STORAGE, PASTRIES, PHOTOBOOTH, PRICING, SEED_COUPON, SHOP,
+  TIME_RATES, formatRM, priceLabel,
 } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Activities from RM17 with 45 minutes in the studio, or 2 for RM32 with 1 hour: photobooth, photo sticker collage, NFC keychains and magnets, and scrapbook making.",
+  description: "Walk in and pay for your time: the RM32 Full Memory Package with the first hour, scrapbook time from RM9 per half hour, jewellery making from RM11, and two photobooth rooms from RM10.",
 };
 
 const TAPES = ["#c4553a", "#e0a93b", "#7d9a7e", "#3d5a80", "#5e3c2b"];
@@ -18,45 +18,79 @@ export default function PricingPage() {
       <p className="font-hand text-2xl text-accent">simple &amp; affordable</p>
       <h1 className="font-display text-4xl font-semibold sm:text-5xl">Pricing</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
-        Choose 1 activity (45 minutes) or 2 activities (1 hour). Studio time with stationery and papers is extra, except with scrapbook making. {FREE_PERKS}
+        Walk in, check in at the front desk, and pay for the time you spend with us. Photobooth time is taken off your studio time.
+        All papers are free, premium too. {FREE_PERKS}
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {PACKAGES.map((p, i) => (
-          <section key={p.id} className="relative flex flex-col rounded-2xl bg-card p-7 shadow-sm">
-            <span className="washi -top-2 left-8 -rotate-3" style={{ ["--tape" as string]: TAPES[i % TAPES.length] }} />
-            <h2 className="font-display text-2xl font-semibold">{p.name}</h2>
-            <p className="mt-3 font-display text-4xl font-semibold">{formatRM(p.price)}</p>
-            <p className="text-sm text-ink-soft">per person</p>
-            <ul className="mt-4 flex-1 space-y-1.5 text-sm">
-              {p.includes.map((x) => (
-                <li key={x} className="flex gap-2"><span className="text-[#3f5e41]" aria-hidden>✓</span>{x}</li>
-              ))}
-            </ul>
-            {p.note && <p className="mt-3 text-xs text-ink-soft">{p.note}</p>}
+        <section className="relative flex flex-col rounded-2xl bg-card p-7 shadow-sm ring-2 ring-accent/30">
+          <span className="washi -top-2 left-8 -rotate-3" style={{ ["--tape" as string]: TAPES[0] }} />
+          <h2 className="font-display text-2xl font-semibold">{FULL_MEMORY_PACKAGE.name}</h2>
+          <p className="mt-3 font-display text-4xl font-semibold">{formatRM(FULL_MEMORY_PACKAGE.price)}</p>
+          <p className="text-sm text-ink-soft">per person · then {formatRM(PRICING.extraHalfHour)} per extra half hour</p>
+          <ul className="mt-4 flex-1 space-y-1.5 text-sm">
+            {FULL_MEMORY_PACKAGE.includes.map((x) => (
+              <li key={x} className="flex gap-2"><span className="text-[#3f5e41]" aria-hidden>✓</span>{x}</li>
+            ))}
+          </ul>
+        </section>
+        {(Object.keys(TIME_RATES) as (keyof typeof TIME_RATES)[]).map((k, i) => (
+          <section key={k} className="relative flex flex-col rounded-2xl bg-card p-7 shadow-sm">
+            <span className="washi -top-2 left-8 rotate-2" style={{ ["--tape" as string]: TAPES[i + 1] }} />
+            <h2 className="font-display text-2xl font-semibold">{TIME_RATES[k].name}</h2>
+            <p className="mt-3 font-display text-4xl font-semibold">{formatRM(TIME_RATES[k].halfHour)}</p>
+            <p className="text-sm text-ink-soft">per half hour · {formatRM(TIME_RATES[k].hour)} per hour</p>
+            <p className="mt-4 text-sm">
+              {k === "scrapbook"
+                ? "Stationery, cutters, tapes, stamps and all the papers you need."
+                : "Our jewellery-making set: beads, charms and cords for bracelets and necklaces."}
+            </p>
           </section>
         ))}
-        <section className="relative flex flex-col rounded-2xl bg-paper-2 p-7">
-          <h2 className="font-display text-2xl font-semibold">Studio time</h2>
-          <p className="mt-3 font-display text-4xl font-semibold">{formatRM(PRICING.extraHalfHour)}</p>
-          <p className="text-sm text-ink-soft">per 30 minutes · {formatRM(PRICING.extraHalfHour + PRICING.jewelleryAccess)} with jewellery making</p>
-          <p className="mt-4 text-sm">{EXTRA_TIME_RULE} {PAPER_RULE}</p>
-        </section>
       </div>
+      <p className="mt-4 max-w-3xl text-sm text-ink-soft">
+        How time is counted: from check-in to when you leave, minus your photobooth time. A new half hour is charged only once you&apos;re
+        more than {PRICING.graceMinutes} minutes into it, so a few minutes to pack up don&apos;t cost extra.
+      </p>
 
-      <h2 className="mt-12 font-display text-3xl font-semibold">Activities</h2>
-      <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-        {ACTIVITIES.map((a) => (
-          <li key={a.id} className="rounded-2xl bg-card p-6 shadow-sm">
-            <h3 className="font-display text-xl font-semibold">{a.name}</h3>
-            <ul className="mt-3 space-y-1.5 text-sm">
-              {a.includes.map((x) => (
-                <li key={x} className="flex gap-2"><span className="text-[#3f5e41]" aria-hidden>✓</span>{x}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      <section className="relative mt-8 rounded-2xl bg-card p-8 shadow-sm">
+        <span className="washi -top-2 left-8 -rotate-2" style={{ ["--tape" as string]: "#e0a93b" }} />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Photobooth · two rooms</h2>
+            <p className="mt-1 text-sm text-ink-soft">Join the queue or book a time online. Then design your photo strips with 34 filters and thousands of stickers.</p>
+          </div>
+          <Link href="/photobooth" className="btn btn-ghost !py-2">Book or queue</Link>
+        </div>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          {PHOTOBOOTH.options.map((o) => (
+            <li key={o.minutes} className="flex items-baseline justify-between rounded-xl bg-paper-2 px-4 py-3">
+              <span className="font-semibold">{o.minutes} minutes</span>
+              <span className="font-display text-2xl font-semibold">{formatRM(o.price)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="relative mt-6 rounded-2xl bg-card p-8 shadow-sm">
+        <span className="washi -top-2 left-8 rotate-2" style={{ ["--tape" as string]: "#7d9a7e" }} />
+        <h2 className="font-display text-2xl font-semibold">Make &amp; print</h2>
+        <ul className="mt-4 divide-y divide-dashed divide-line text-sm">
+          {[
+            ["Sticker printing, A5 sheet", PRICING.stickerA5, "Cut yourself out of your photos with our sticker maker"],
+            ["Sticker printing, A4 sheet", PRICING.stickerA4, ""],
+            ["A4 photo print", PRICING.a4Print, "Collages and photo shapes, 34 filters"],
+            ["A5 photo print or photo strips sheet", PRICING.a5Print, "4 strips of 5.25 × 14.8 cm"],
+            ["Badge", BADGES[0].price, ""],
+            ["Receipt photo print (walk in)", PRICING.receiptPhoto, ""],
+          ].map(([name, price, note]) => (
+            <li key={String(name)} className="flex items-baseline justify-between gap-4 py-2">
+              <span>{name}{note && <span className="block text-xs text-ink-soft">{note}</span>}</span>
+              <span className="font-semibold">{formatRM(Number(price))}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <section className="relative rounded-2xl bg-card p-8 shadow-sm">
@@ -112,8 +146,8 @@ export default function PricingPage() {
               ))}
             </ul>
             <p className="mt-3 text-xs text-ink-soft">
-              Photo sheets you design on our <Link href="/collage" className="underline">Photo Collage page</Link> print as A4
-              photo prints. Receipt photo prints need no booking: just walk in. Premium papers are for use during studio time.
+              Design photo prints, strips and stickers on your phone during your visit. Receipt photo prints need no visit: just
+              walk in. All papers are free during your visit.
             </p>
           </section>
         ))}
@@ -151,8 +185,9 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <div className="mt-12 text-center">
-        <Link href="/book" className="btn btn-primary">Book a visit</Link>
+      <div className="mt-12 flex flex-wrap justify-center gap-3 text-center">
+        <Link href="/me" className="btn btn-primary">Start your visit</Link>
+        <Link href="/photobooth" className="btn btn-ghost">Book the photobooth</Link>
       </div>
     </div>
   );

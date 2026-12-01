@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ACTIVITIES, DRINKS, EXTRA_TIME_RULE, FAQS, NFC_PRICES, PACKAGES, PRICING, formatRM } from "@/lib/data";
+import { DRINKS, FAQS, FULL_MEMORY_PACKAGE, NFC_PRICES, PHOTOBOOTH, PRICING, TIME_RATES, TIME_RULE, formatRM } from "@/lib/data";
 
 const STEPS = [
-  { n: "01", title: "Choose your activities", text: "1 activity with 45 minutes, or 2 with an hour: photobooth, stickers, NFC or scrapbooking." },
-  { n: "02", title: "Choose your time", text: "Choose the day and time you'd like to come in." },
-  { n: "03", title: "Choose your drink", text: "Add a coffee to your visit for less, ready for when you arrive." },
-  { n: "04", title: "Excited to see you!", text: "Bring your favourite people. We'll have everything ready." },
+  { n: "01", title: "Walk in", text: "No booking needed. Create your account on your phone if it's your first time." },
+  { n: "02", title: "Check in", text: "Show the QR on your page at the front desk. Your time starts and the design tools open." },
+  { n: "03", title: "Make things", text: "Photobooth, photo strips, stickers, scrapbooks, jewellery and NFC keychains that play your videos." },
+  { n: "04", title: "Tap \u201cI'm leaving\u201d", text: "Your page adds up your time, less any photobooth time. Pay at the counter." },
 ];
 
 const AUDIENCES = [
@@ -15,7 +15,7 @@ const AUDIENCES = [
 ];
 
 const cheapestDrink = Math.min(...DRINKS.map((d) => d.sessionPrice));
-const cheapestPackage = Math.min(...PACKAGES.map((p) => p.price));
+const cheapestTime = TIME_RATES.scrapbook.halfHour;
 const cheapestNfc = Math.min(...NFC_PRICES.map((n) => n.price));
 
 export default function Home() {
@@ -32,21 +32,22 @@ export default function Home() {
             Turn your favourite moments into keepsakes you made yourself.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-ink-soft">
-            Bring your photos, tickets and souvenirs and make something yourself: photobooth strips, photo sticker collages,
-            NFC keychains that play your video, and scrapbooks. Activities from {formatRM(cheapestPackage)}.
+            Bring your photos, tickets and souvenirs and make something yourself: photobooth strips, stickers cut from your
+            photos, NFC keychains that play your video, scrapbooks and jewellery. Walk in and pay for your time, from{" "}
+            {formatRM(cheapestTime)} per half hour.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/book" className="btn btn-primary">Book a Session</Link>
-            <Link href="/collage" className="btn btn-ghost">Design your photo prints</Link>
+            <Link href="/me" className="btn btn-primary">Start your visit</Link>
+            <Link href="/photobooth" className="btn btn-ghost">Book the photobooth</Link>
           </div>
           <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
             <div>
-              <dt className="text-sm text-ink-soft">Activities from</dt>
-              <dd className="font-display text-2xl font-semibold">{formatRM(cheapestPackage)}<span className="text-base font-normal text-ink-soft"> /person</span></dd>
+              <dt className="text-sm text-ink-soft">{FULL_MEMORY_PACKAGE.name}</dt>
+              <dd className="font-display text-2xl font-semibold">{formatRM(FULL_MEMORY_PACKAGE.price)}<span className="text-base font-normal text-ink-soft"> /person</span></dd>
             </div>
             <div>
-              <dt className="text-sm text-ink-soft">Studio time, 30 minutes</dt>
-              <dd className="font-display text-2xl font-semibold">{formatRM(PRICING.extraHalfHour)}</dd>
+              <dt className="text-sm text-ink-soft">Photobooth, 15 minutes</dt>
+              <dd className="font-display text-2xl font-semibold">{formatRM(PHOTOBOOTH.options[0].price)}</dd>
             </div>
             <div>
               <dt className="text-sm text-ink-soft">Pastry tasting</dt>
@@ -60,24 +61,24 @@ export default function Home() {
           <div className="relative rotate-[-2deg] rounded-2xl bg-card p-7 pt-9 shadow-xl">
             <span className="washi -top-2 left-8 -rotate-3" style={{ ["--tape" as string]: "#c4553a" }} />
             <span className="washi -top-2 right-6 rotate-6" style={{ ["--tape" as string]: "#7d9a7e" }} />
-            <p className="font-hand text-2xl text-accent">our activities</p>
+            <p className="font-hand text-2xl text-accent">pay for your time</p>
             <ul className="mt-2 divide-y divide-dashed divide-line">
-              {PACKAGES.map((p) => (
-                <li key={p.id} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <span>
-                    <span className="font-semibold">{p.name}</span>
-                    <span className="block text-xs text-ink-soft">{p.minutes === 60 ? "1 hour" : `${p.minutes} minutes`} in the studio</span>
-                  </span>
-                  <span className="font-display text-xl font-semibold">{formatRM(p.price)}</span>
+              <li className="flex items-baseline justify-between gap-4 py-2.5">
+                <span><span className="font-semibold">{FULL_MEMORY_PACKAGE.name}</span><span className="block text-xs text-ink-soft">1 hour + badge, booklet, 2 NFC, magnet, stickers, photo</span></span>
+                <span className="font-display text-xl font-semibold">{formatRM(FULL_MEMORY_PACKAGE.price)}</span>
+              </li>
+              {Object.values(TIME_RATES).map((r) => (
+                <li key={r.name} className="flex items-baseline justify-between gap-4 py-2.5">
+                  <span><span className="font-semibold">{r.name}</span><span className="block text-xs text-ink-soft">{formatRM(r.hour)} per hour</span></span>
+                  <span className="font-display text-xl font-semibold">{formatRM(r.halfHour)}<span className="text-xs font-normal text-ink-soft"> /30 min</span></span>
                 </li>
               ))}
+              <li className="flex items-baseline justify-between gap-4 py-2.5">
+                <span><span className="font-semibold">Photobooth</span><span className="block text-xs text-ink-soft">2 rooms · 30 minutes {formatRM(PHOTOBOOTH.options[1].price)}</span></span>
+                <span className="font-display text-xl font-semibold">{formatRM(PHOTOBOOTH.options[0].price)}<span className="text-xs font-normal text-ink-soft"> /15 min</span></span>
+              </li>
             </ul>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {ACTIVITIES.map((a) => (
-                <li key={a.id} className="rounded-full bg-paper-2 px-2.5 py-1 text-xs">{a.short}</li>
-              ))}
-            </ul>
-            <p className="mt-3 border-t border-dashed border-line pt-3 text-xs text-ink-soft">{EXTRA_TIME_RULE}</p>
+            <p className="mt-3 border-t border-dashed border-line pt-3 text-xs text-ink-soft">{TIME_RULE}</p>
           </div>
           <p className="absolute -bottom-6 right-2 rotate-[-4deg] font-hand text-2xl text-ink-soft">made by you ✂</p>
         </div>
@@ -87,7 +88,7 @@ export default function Home() {
       <section className="border-y border-line bg-paper-2/70 py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="font-display text-3xl font-semibold sm:text-4xl">How it works</h2>
-          <p className="mt-2 text-ink-soft">Booking takes a couple of minutes.</p>
+          <p className="mt-2 text-ink-soft">Walk in any time we&apos;re open. Only the photobooth can be booked ahead.</p>
           <ol className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-6 lg:grid-cols-4">
             {STEPS.map((s) => (
               <li key={s.n} className="cut-line rounded-xl bg-card p-4 sm:p-6">
@@ -106,11 +107,12 @@ export default function Home() {
           <div>
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">Your photos, printed</h2>
             <p className="mt-3 max-w-2xl text-ink-soft">
-              Design photo prints yourself on our website: split an A4 sheet into two A5 prints, make a grid, or draw circles,
-              hearts and stars and fill them with your photos. We print it, you stick it in. Just passing by? Walk in for a
-              receipt photo print, {formatRM(PRICING.receiptPhoto)}.
+              During your visit, design on your phone: photobooth strips with thousands of stickers, A4 photo prints
+              ({formatRM(PRICING.a4Print)}), and sticker sheets cut straight from your photos ({formatRM(PRICING.stickerA5)} A5,{" "}
+              {formatRM(PRICING.stickerA4)} A4). 34 filters, from CCD and VHS to thermal and night vision. Just passing by? Walk in
+              for a receipt photo print, {formatRM(PRICING.receiptPhoto)}.
             </p>
-            <Link href="/collage" className="btn btn-primary mt-6">Design your photo prints</Link>
+            <Link href="/me" className="btn btn-primary mt-6">Start your visit</Link>
           </div>
           <div className="flex justify-center gap-4" aria-hidden>
             <div className="aspect-[210/297] w-28 -rotate-3 rounded-md bg-white p-1.5 shadow-lg sm:w-32">
@@ -135,8 +137,8 @@ export default function Home() {
             <span className="rounded-full bg-sage/20 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#3f5e41]">New</span>
             <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl">NFC keychains &amp; magnets that play your video</h2>
             <p className="mt-2 max-w-2xl text-ink-soft">
-              Tap one with any phone to play your music or a video of up to 1 minute, no app needed. NFC keychain or magnet
-              making ({formatRM(cheapestPackage)}) includes one with a tag and 2 months of free storage. Extra NFC tags from{" "}
+              Tap one with any phone to play your music or a video of up to 1 minute, no app needed. The{" "}
+              {FULL_MEMORY_PACKAGE.name} includes a magnet and 2 NFC tags, with 2 months of free storage. NFC tags from{" "}
               {formatRM(cheapestNfc)}.
             </p>
           </div>
@@ -204,8 +206,11 @@ export default function Home() {
       {/* CTA */}
       <section className="mx-auto mt-20 max-w-6xl px-4 text-center sm:px-6">
         <h2 className="font-display text-3xl font-semibold sm:text-4xl">Ready to make something you&apos;ll keep?</h2>
-        <p className="mt-3 text-ink-soft">Gather your people and your favourite photos. We&apos;ll handle the rest.</p>
-        <Link href="/book" className="btn btn-primary mt-6">Book a Session</Link>
+        <p className="mt-3 text-ink-soft">Gather your people and your favourite photos, and walk in. We&apos;ll handle the rest.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/me" className="btn btn-primary">Start your visit</Link>
+          <Link href="/photobooth" className="btn btn-ghost">Book the photobooth</Link>
+        </div>
       </section>
     </>
   );

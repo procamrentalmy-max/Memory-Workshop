@@ -229,23 +229,31 @@ export const SEED_COUPON = "Every drink at the regular price comes with a seed p
 export const FAQS = [
   {
     q: "How does it work?",
-    a: "Choose an activity: RM17 with 45 minutes in the studio, or 2 activities for RM32 with 1 hour. The activities are photobooth collage designing, photo sticker collage making, NFC keychain or magnet making, and scrapbook making. A popular pair is NFC making + photobooth.",
+    a: `Walk in, no booking needed. Show the check-in QR on your page at the front desk and your time starts. Choose the ${FULL_MEMORY_PACKAGE.name} (${formatRM(FULL_MEMORY_PACKAGE.price)}: 1 hour plus a badge, an accordion booklet, 2 NFC tags, a magnet, an A5 sticker print and an A5 photo print), scrapbook time (${formatRM(TIME_RATES.scrapbook.halfHour)} per half hour, ${formatRM(TIME_RATES.scrapbook.hour)} per hour) or jewellery making (${formatRM(TIME_RATES.jewellery.halfHour)} / ${formatRM(TIME_RATES.jewellery.hour)}). When you leave, tap "I'm leaving" and your page adds it all up.`,
+  },
+  {
+    q: "How is my time counted?",
+    a: `From check-in to when you tap "I'm leaving". Photobooth time you bought is taken off. A new half hour is only charged once you're more than ${PRICING.graceMinutes} minutes into it, so packing up doesn't cost extra. After the package's hour, extra time is ${formatRM(PRICING.extraHalfHour)} per half hour.`,
+  },
+  {
+    q: "How do I book the photobooth?",
+    a: `We have two photobooth rooms: 15 minutes ${formatRM(PHOTOBOOTH.options[0].price)}, 30 minutes ${formatRM(PHOTOBOOTH.options[1].price)}. Join the queue or book a time on our Photobooth page (scan the QR in the studio). Your page tells you your room and when it's your turn.`,
   },
   {
     q: "Can I use the stationery and papers?",
-    a: `Scrapbook making includes studio access: stationery and free-flow papers. For other activities, or for more time, add studio time: RM${PRICING.extraHalfHour} per 30 minutes (RM${PRICING.extraHalfHour + PRICING.jewelleryAccess} with jewellery making). Papers are free-flow, including colourful card papers; premium papers are RM0.50–1.00 per A4 sheet. There's no grace period: we'll let you know when your time is up.`,
+    a: "Yes. Stationery, cutters, tapes and stamps come with your studio time, and all papers are free-flow, colourful card and premium papers included.",
   },
   {
     q: "Do I need to be good at art or crafts?",
     a: "Not at all. You make everything yourself with our materials, tools and simple instructions, and our team is happy to help.",
   },
   {
-    q: "How do my photo prints work?",
-    a: `Photobooth collage designing gives you 4 photo strips, photo sticker collage making an A5 sticker sheet, and scrapbook making 1 A5 photo print. You can also design photo sheets on our Photo Collage page, before your visit or at the studio: extra A4 photo sheets are ${formatRM(PRICING.photoSheet)}. Or just walk in for a receipt photo print, ${formatRM(PRICING.receiptPhoto)}.`,
+    q: "How do my photo prints and stickers work?",
+    a: `During your visit, design on your phone: photobooth strips (4 strips on an A5, ${formatRM(PRICING.a5Print)}), A4 photo prints (${formatRM(PRICING.a4Print)}) and sticker sheets cut straight from your photos (${formatRM(PRICING.stickerA5)} A5, ${formatRM(PRICING.stickerA4)} A4), with 34 photo filters. Send them to print and they're added to your bill. Just passing by? Walk in for a receipt photo print, ${formatRM(PRICING.receiptPhoto)}.`,
   },
   {
     q: "What happens to my photos?",
-    a: "They're only kept while you make your prints and until we've printed them. As soon as you've settled your bill and leave, they're deleted. Photos you swap out or discard are deleted straight away.",
+    a: "They're only kept while you make your prints and until we've printed them. As soon as you've settled your bill and leave, they're deleted. Cut-outs in the sticker maker never leave your phone until you print.",
   },
   {
     q: "Is there food and coffee?",
@@ -253,7 +261,7 @@ export const FAQS = [
   },
   {
     q: "How do NFC keychains and magnets work?",
-    a: "A tiny NFC tag inside plays your music or a video of up to 1 minute when you tap it with a phone, no app needed. NFC keychain or magnet making (RM17) includes one with a tag and 2 months of free storage. Extra tags: RM1 for music, RM1.50 for a video up to 10 seconds, RM2 up to 30 seconds or RM4.50 up to 1 minute, plus the badge, keychain or magnet. Storage after 2 months: RM1.50 a month, RM12 a year, RM30 for 3 years or RM50 for 10 years.",
+    a: `A tiny NFC tag plays your music or a video of up to 1 minute when you tap it with a phone, no app needed. The ${FULL_MEMORY_PACKAGE.name} includes a magnet and 2 NFC tags with 2 months of free storage. Extra tags: RM1 for music, RM1.50 for a video up to 10 seconds, RM2 up to 30 seconds or RM4.50 up to 1 minute, plus the badge (RM3), keychain or magnet (RM1). Storage after 2 months: RM1.50 a month, RM12 a year, RM30 for 3 years or RM50 for 10 years.`,
   },
   {
     q: "Is it suitable for kids?",

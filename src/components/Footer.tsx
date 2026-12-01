@@ -30,9 +30,9 @@ export function Footer() {
           <p className="font-semibold">Explore</p>
           <ul className="mt-3 space-y-1 text-sm text-ink-soft">
             <li><Link className="hover:text-accent" href="/pricing">Pricing</Link></li>
-            <li><Link className="hover:text-accent" href="/collage">Photo prints</Link></li>
+            <li><Link className="hover:text-accent" href="/photobooth">Photobooth</Link></li>
             <li><Link className="hover:text-accent" href="/shop">Shop &amp; café</Link></li>
-            <li><Link className="hover:text-accent" href="/book">Book a session</Link></li>
+            <li><Link className="hover:text-accent" href="/me">My page &amp; visit</Link></li>
           </ul>
         </div>
       </div>

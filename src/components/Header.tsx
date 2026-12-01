@@ -7,7 +7,8 @@ import { STUDIO } from "@/lib/data";
 
 const NAV = [
   { href: "/pricing", label: "Pricing" },
-  { href: "/collage", label: "Photo Prints" },
+  { href: "/photobooth", label: "Photobooth" },
+  { href: "/strips", label: "Create" },
   { href: "/shop", label: "Shop & Café" },
   { href: "/me", label: "My page" },
 ];
@@ -50,8 +51,8 @@ export function Header() {
           <Suspense fallback={<NavLinks pathname={null} />}>
             <CurrentNavLinks />
           </Suspense>
-          <Link href="/book" className="btn btn-primary !py-2 text-sm">
-            Book a Session
+          <Link href="/me" className="btn btn-primary !py-2 text-sm">
+            Start your visit
           </Link>
         </nav>
 
@@ -80,8 +81,8 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          <Link href="/book" onClick={() => setOpen(false)} className="btn btn-primary mt-4 w-full">
-            Book a Session
+          <Link href="/me" onClick={() => setOpen(false)} className="btn btn-primary mt-4 w-full">
+            Start your visit
           </Link>
         </nav>
       )}
