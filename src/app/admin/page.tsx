@@ -18,6 +18,7 @@ import { BackgroundManager } from "./BackgroundManager";
 import { listBackgrounds } from "@/lib/backgrounds";
 import { PhotoCleanupButton } from "./PhotoCleanupButton";
 import { CafePhotoUploader } from "./CafePhotoUploader";
+import { LogoutButton } from "../admin-login/LogoutButton";
 import { currentCafePhoto } from "@/lib/cafePhoto";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -301,7 +302,10 @@ export default function AdminPage() {
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-4xl font-semibold">Studio admin</h1>
-        <a href="/worker" className="btn btn-primary !px-4 !py-2 text-sm">Open the worker page (print orders) →</a>
+        <div className="flex flex-wrap gap-2">
+          <a href="/worker" className="btn btn-primary !px-4 !py-2 text-sm">Open the worker page (print orders) →</a>
+          <LogoutButton />
+        </div>
       </div>
 
       <section className="mt-10">

@@ -1,12 +1,12 @@
 import { revalidatePath } from "next/cache";
-import { isAdminAuthorized } from "@/lib/adminAuth";
+import { isAdmin } from "@/lib/adminGuard";
 import { removeCafeMenu, setCafeMenu } from "@/lib/store";
 
 const MAX_BYTES = 4.4 * 1024 * 1024; // the live site (Vercel) refuses uploads above 4.5 MB
 
 /** Upload (or replace) the café menu PDF. */
 export async function POST(request: Request) {
-  if (!isAdminAuthorized(request.headers.get("authorization"))) {
+  if (!(await isAdmin())) {
     return Response.json({ error: "Not authorised" }, { status: 401 });
   }
   const form = await request.formData().catch(() => null);
@@ -32,8 +32,8 @@ export async function POST(request: Request) {
 }
 
 /** Remove the café menu (the shop page goes back to showing the drinks list). */
-export async function DELETE(request: Request) {
-  if (!isAdminAuthorized(request.headers.get("authorization"))) {
+export async function DELETE() {
+  if (!(await isAdmin())) {
     return Response.json({ error: "Not authorised" }, { status: 401 });
   }
   try {

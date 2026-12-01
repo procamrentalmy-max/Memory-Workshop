@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { isAdminAuthorized } from "@/lib/adminAuth";
+import { isAdmin } from "@/lib/adminGuard";
 import { addBackground, deleteBackground, renameBackground, setBackgroundHidden } from "@/lib/backgrounds";
 import { readJpegInfo } from "@/lib/jpeg";
 import { BG_ID_RE, BG_PX } from "@/lib/strips";
@@ -14,7 +14,7 @@ const fail = (e: unknown) => {
 
 /** Adds a background picture: the admin page has already cut it to the strip's size (a JPEG at 400 dpi) and made a preview. */
 export async function POST(request: Request) {
-  if (!isAdminAuthorized(request.headers.get("authorization"))) return denied();
+  if (!(await isAdmin())) return denied();
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   const thumb = form?.get("thumb");
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
 /** Shows or hides a background in the strip designer, or renames it. Body: { id, hidden?, label? }. */
 export async function PATCH(request: Request) {
-  if (!isAdminAuthorized(request.headers.get("authorization"))) return denied();
+  if (!(await isAdmin())) return denied();
   const body = (await request.json().catch(() => null)) as { id?: unknown; hidden?: unknown; label?: unknown } | null;
   const id = String(body?.id ?? "");
   if (!BG_ID_RE.test(id)) return Response.json({ error: "Unknown background." }, { status: 400 });
@@ -56,7 +56,7 @@ export async function PATCH(request: Request) {
 
 /** Deletes a background for good. Body: { id }. Strips already designed with it print without it. */
 export async function DELETE(request: Request) {
-  if (!isAdminAuthorized(request.headers.get("authorization"))) return denied();
+  if (!(await isAdmin())) return denied();
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
   const id = String(body?.id ?? "");
   if (!BG_ID_RE.test(id)) return Response.json({ error: "Unknown background." }, { status: 400 });

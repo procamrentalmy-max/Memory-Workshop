@@ -1,14 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { isAdminAuthorized } from "@/lib/adminAuth";
+import { isAdmin } from "@/lib/adminGuard";
 import { newStudioCode } from "@/lib/store";
 import { clearTagVideo, createTags, setTagDisabled } from "@/lib/tags";
 import { TAG_ID_RE, TAG_LENGTHS } from "@/lib/tagFormat";
 
 async function requireAdmin() {
-  if (!isAdminAuthorized((await headers()).get("authorization"))) throw new Error("Not authorised");
+  if (!(await isAdmin())) throw new Error("Not authorised");
 }
 
 /** A new code for the in-store QR code; old printed QR codes stop working. */

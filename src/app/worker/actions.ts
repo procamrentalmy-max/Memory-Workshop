@@ -1,14 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { createLoginLink, findCustomers, formatPhone, getCustomer } from "@/lib/accounts";
-import { isStaffAuthorized } from "@/lib/adminAuth";
+import { isStaff } from "@/lib/adminGuard";
 import { qrSvg, siteBase } from "@/lib/siteUrl";
 import { setPrinted, settleBooking } from "@/lib/store";
 
 async function requireStaff(reference: string) {
-  if (!isStaffAuthorized((await headers()).get("authorization"))) throw new Error("Not authorised");
+  if (!(await isStaff())) throw new Error("Not authorised");
   if (!/^PM-[0-9A-F]{6}$/.test(reference)) throw new Error("Unknown order");
 }
 
@@ -31,7 +30,7 @@ export async function settleBill(reference: string) {
 /* ───────── Customer accounts ───────── */
 
 async function requireStaffOnly() {
-  if (!isStaffAuthorized((await headers()).get("authorization"))) throw new Error("Not authorised");
+  if (!(await isStaff())) throw new Error("Not authorised");
 }
 
 export type FoundCustomer = { id: string; name: string; phone: string };

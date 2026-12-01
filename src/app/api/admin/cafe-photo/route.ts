@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { isAdminAuthorized } from "@/lib/adminAuth";
+import { isAdmin } from "@/lib/adminGuard";
 import { removeCafePhoto, setCafePhoto } from "@/lib/cafePhoto";
 import { readJpegInfo } from "@/lib/jpeg";
 
@@ -13,7 +13,7 @@ const fail = (e: unknown) => {
 
 /** Replaces the picture on the café photobooth page. The admin page has already made it a JPEG of at most 2000 px. */
 export async function POST(request: Request) {
-  if (!isAdminAuthorized(request.headers.get("authorization"))) return denied();
+  if (!(await isAdmin())) return denied();
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return Response.json({ error: "Please choose a picture." }, { status: 400 });
@@ -31,8 +31,8 @@ export async function POST(request: Request) {
 }
 
 /** Removes the picture (the page then shows a placeholder). */
-export async function DELETE(request: Request) {
-  if (!isAdminAuthorized(request.headers.get("authorization"))) return denied();
+export async function DELETE() {
+  if (!(await isAdmin())) return denied();
   try {
     await removeCafePhoto();
     revalidatePath("/admin");

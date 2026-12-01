@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, cookieOptions } from "@/lib/accountCookie";
-import { isAdminAuthorized, isStaffAuthorized } from "@/lib/adminAuth";
+import { ADMIN_COOKIE, adminAllowed, staffAllowed } from "@/lib/adminAuth";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   // Customers stay logged in: each visit to their page renews the login cookie for another 400 days.
@@ -14,12 +14,14 @@ export function proxy(request: NextRequest) {
   }
 
   const auth = request.headers.get("authorization");
+  const cookie = request.cookies.get(ADMIN_COOKIE)?.value;
   const worker = path.startsWith("/worker");
-  if (worker ? isStaffAuthorized(auth) : isAdminAuthorized(auth)) return NextResponse.next();
-  return new NextResponse(worker ? "Staff login required" : "Admin login required", {
-    status: 401,
-    headers: { "WWW-Authenticate": worker ? 'Basic realm="Studio staff"' : 'Basic realm="Studio admin"' },
-  });
+  if (await (worker ? staffAllowed(auth, cookie) : adminAllowed(auth, cookie))) return NextResponse.next();
+  // Pages go to the login page; the admin API answers "not authorised".
+  if (path.startsWith("/api/")) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
+  const login = new URL("/admin-login", request.url);
+  login.searchParams.set("next", path + request.nextUrl.search);
+  return NextResponse.redirect(login);
 }
 
 export const config = {
