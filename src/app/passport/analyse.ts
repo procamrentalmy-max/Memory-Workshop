@@ -1,6 +1,6 @@
 // Passport photos (Malaysia, MyIMMs rules): 35 × 50 mm, white background without shadows, face (chin to crown)
 // 25–30 mm. Runs on the device with MediaPipe (Apache 2.0): face landmarks for the eyes, chin and pose, and the
-// person cut-out for the top of the head and the white background.
+// person cut-out for the top of the head and to tell which part is background (to check it's white).
 import type { FaceLandmarker, FaceLandmarkerResult, ImageSegmenter } from "@mediapipe/tasks-vision";
 
 export const PHOTO_MM = { w: 35, h: 50 };
@@ -216,44 +216,53 @@ export async function makePassportPhoto(src: HTMLCanvasElement): Promise<Passpor
   else pass("Head and shoulders in the frame");
   const faceMm = Math.round(FACE_MM.target * 10) / 10;
 
-  // The finished photo: the crop on a white background, at 600 dpi.
+  // The finished photo: the crop as it was taken (the background isn't changed), at 600 dpi.
   const out = document.createElement("canvas");
   out.width = OUT_PX.w; out.height = OUT_PX.h;
-  const o = out.getContext("2d")!;
+  const o = out.getContext("2d", { willReadFrequently: true })!;
   o.fillStyle = "#ffffff";
   o.fillRect(0, 0, out.width, out.height);
-  const person = document.createElement("canvas");
-  person.width = out.width; person.height = out.height;
-  const p = person.getContext("2d", { willReadFrequently: true })!;
-  p.imageSmoothingQuality = "high";
-  p.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
+  o.imageSmoothingQuality = "high";
+  o.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
+
+  // The background must be white with no shadow. The person cut-out only tells us which pixels are background.
   if (mask) {
-    // The person's outline at the photo's size, softened a little so hair edges look natural.
-    const mc = document.createElement("canvas");
-    mc.width = mask.w; mc.height = mask.h;
-    const mx = mc.getContext("2d")!;
-    const md = mx.createImageData(mask.w, mask.h);
-    for (let i = 0; i < mask.data.length; i++) {
-      const t = Math.min(1, Math.max(0, (mask.data[i] - 0.55) / 0.3)); // only what's surely the person, so no bits of background stay
-      md.data[i * 4 + 3] = Math.round(t * t * (3 - 2 * t) * 255);
+    const d = o.getImageData(0, 0, out.width, out.height).data;
+    const isBg = (x: number, y: number) => {
+      const mx = Math.floor(((crop.x + (x / out.width) * crop.w) / W) * mask.w), my = Math.floor(((crop.y + (y / out.height) * crop.h) / H) * mask.h);
+      return mx >= 0 && my >= 0 && mx < mask.w && my < mask.h && mask.data[my * mask.w + mx] < 0.15;
+    };
+    // Sample a grid; keep left and right halves apart to spot a shadow on one side.
+    const sides = [{ n: 0, sum: 0, sq: 0, tint: 0 }, { n: 0, sum: 0, sq: 0, tint: 0 }];
+    for (let y = 4; y < out.height * 0.7; y += 8) for (let x = 4; x < out.width - 4; x += 8) {
+      if (!isBg(x, y)) continue;
+      const i = (y * out.width + x) * 4;
+      const l = luma(d, i), side = sides[x < out.width / 2 ? 0 : 1];
+      side.n++; side.sum += l; side.sq += l * l;
+      side.tint += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
     }
-    mx.putImageData(md, 0, 0);
-    p.globalCompositeOperation = "destination-in";
-    p.filter = "blur(2px)";
-    p.drawImage(mc, (crop.x / W) * mask.w, (crop.y / H) * mask.h, (crop.w / W) * mask.w, (crop.h / H) * mask.h, 0, 0, out.width, out.height);
-    p.filter = "none";
-    pass("White background, no shadow");
-  } else {
-    fail("White background", "We couldn't separate you from the background. Stand in front of a plain wall and try again.");
+    const all = { n: sides[0].n + sides[1].n, sum: sides[0].sum + sides[1].sum, sq: sides[0].sq + sides[1].sq, tint: sides[0].tint + sides[1].tint };
+    if (all.n < 30) {
+      pass("Background");
+    } else {
+      const mean = all.sum / all.n, spread = Math.sqrt(Math.max(0, all.sq / all.n - mean * mean)), tint = all.tint / all.n;
+      const meanL = sides[0].n ? sides[0].sum / sides[0].n : mean, meanR = sides[1].n ? sides[1].sum / sides[1].n : mean;
+      if (tint > 28) fail("White background", "The background isn't white (it has a colour). Stand in front of the white wall.");
+      else if (mean < 175) fail("White background", "The background is too dark or grey. Stand in front of the white wall and add light behind you.");
+      else if (Math.abs(meanL - meanR) > 22 || spread > 26) fail("No shadow on the background", "There's a shadow or something else on the background. Step a little away from the wall and keep it clear.");
+      else pass("White background, no shadow");
+    }
   }
-  o.drawImage(person, 0, 0);
 
   // Shoulders: the person should reach the bottom of the photo.
   if (mask) {
-    const d = o.getImageData(0, out.height - 6, out.width, 3).data;
-    let white = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245) white++;
-    if (white / (d.length / 4) > 0.85 && !checks.some((c) => !c.ok && c.label.includes("Shoulders"))) {
+    let person = 0, n = 0;
+    for (let x = 0; x < out.width; x += 6) {
+      const mx = Math.floor(((crop.x + (x / out.width) * crop.w) / W) * mask.w), my = Math.floor(((crop.y + crop.h * 0.99) / H) * mask.h);
+      n++;
+      if (mx >= 0 && my >= 0 && mx < mask.w && my < mask.h && mask.data[my * mask.w + mx] > 0.5) person++;
+    }
+    if (person / n < 0.15 && !checks.some((c) => !c.ok && c.label.includes("Shoulders"))) {
       fail("Shoulders in the frame", "Your shoulders don't show. Step back a little.");
     }
   }

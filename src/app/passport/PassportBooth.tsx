@@ -154,7 +154,8 @@ export function PassportBooth() {
             <div className="rounded-2xl bg-card p-5 shadow-sm">
               <h2 className="font-display text-xl font-semibold">Malaysian passport photo</h2>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-                <li>35 × 50 mm, white background with no shadow: done for you automatically.</li>
+                <li>35 × 50 mm: cropped and sized for you automatically.</li>
+                <li>Plain white background with no shadow: stand in front of the white wall, a step away from it.</li>
                 <li>Face (chin to top of head) {FACE_MM.min}–{FACE_MM.max} mm: sized for you automatically.</li>
                 {RULES.map((r) => <li key={r}>{r}</li>)}
                 <li>The photo must be recent (taken within the last month).</li>
