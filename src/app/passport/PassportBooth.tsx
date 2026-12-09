@@ -59,6 +59,7 @@ export function PassportBooth() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PassportResult | null>(null);
   const [preview, setPreview] = useState("");
+  const [back, setBack] = useState(false); // false: front (selfie) camera; true: back camera, held by someone else
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -67,7 +68,7 @@ export function PassportBooth() {
     Promise.resolve()
       .then(() => {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera");
-        return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+        return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: back ? "environment" : "user" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
       })
       .then(async (s) => {
         if (!alive) return s.getTracks().forEach((t) => t.stop());
@@ -79,7 +80,7 @@ export function PassportBooth() {
       })
       .catch(() => setError("We couldn't open the camera. Please allow camera access, or ask our staff for help."));
     return () => { alive = false; stream?.getTracks().forEach((t) => t.stop()); };
-  }, []);
+  }, [back]);
 
   // Live hints while framing, a few times a second.
   useEffect(() => {
@@ -88,13 +89,13 @@ export function PassportBooth() {
     const tick = async () => {
       while (!stop) {
         const v = videoRef.current;
-        if (v) setHint(await liveHint(v, performance.now()).catch(() => null));
+        if (v) setHint(await liveHint(v, performance.now(), back).catch(() => null));
         await new Promise((r) => setTimeout(r, 300));
       }
     };
     tick();
     return () => { stop = true; };
-  }, [ready, models, result]);
+  }, [ready, models, result, back]);
 
   const take = useCallback(async () => {
     setBusy(true);
@@ -118,7 +119,7 @@ export function PassportBooth() {
         {/* camera with the passport frame and head guide (hidden while showing the result) */}
         <div className={result ? "hidden md:block" : ""}>
           <div className="relative mx-auto w-full max-w-[22rem] overflow-hidden rounded-xl bg-[#222] shadow-lg" style={{ aspectRatio: `${PHOTO_MM.w} / ${PHOTO_MM.h}` }}>
-            <video ref={videoRef} playsInline muted className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${result ? "opacity-30" : ""}`} />
+            <video ref={videoRef} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${back ? "" : "-scale-x-100"} ${result ? "opacity-30" : ""}`} />
             {/* the guide: top of head and chin lines, an oval for the face, the centre line */}
             <svg viewBox={`0 0 ${PHOTO_MM.w} ${PHOTO_MM.h}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
               <line x1="0" x2={PHOTO_MM.w} y1={GUIDE.top * PHOTO_MM.h} y2={GUIDE.top * PHOTO_MM.h} stroke="#38e8a0" strokeWidth="0.25" strokeDasharray="1 0.7" />
@@ -138,11 +139,18 @@ export function PassportBooth() {
           </div>
           {!result && (
             <div className="mt-4 text-center">
-              <button type="button" onClick={take} disabled={!ready || !models || busy} className={`${pill} bg-accent text-white`}>
-                {busy && count === null ? "Checking…" : "📸 Take photo"}
-              </button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={() => { setHint(null); setReady(false); setBack((b) => !b); }} disabled={busy} className={`${pill} bg-white text-ink`}>
+                  🔄 {back ? "Front camera" : "Back camera"}
+                </button>
+                <button type="button" onClick={take} disabled={!ready || !models || busy} className={`${pill} bg-accent text-white`}>
+                  {busy && count === null ? "Checking…" : "📸 Take photo"}
+                </button>
+              </div>
               <p className="mt-2 text-xs text-ink-soft">
-                Face the camera, chin level, mouth closed. Fit your face in the oval, top of your head on the top line, chin on the bottom line.
+                {back
+                  ? "Hold the camera at their eye level. Fit their face in the oval: top of the head on the top line, chin on the bottom line."
+                  : "Face the camera, chin level, mouth closed. Fit your face in the oval, top of your head on the top line, chin on the bottom line."}
               </p>
             </div>
           )}

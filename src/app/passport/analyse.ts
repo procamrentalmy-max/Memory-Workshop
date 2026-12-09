@@ -50,30 +50,37 @@ const score = (r: FaceLandmarkerResult, name: string) =>
 /** The head guide on the preview, as fractions of it: top of the head and chin lines, from the photo's own measurements. */
 export const GUIDE = { cx: 0.5, top: CROWN_MM / PHOTO_MM.h, bottom: (CROWN_MM + FACE_MM.target) / PHOTO_MM.h };
 /**
- * One short hint for the person in front of the camera, or null when it looks good. The preview shows the middle of
- * the camera picture at 35:50, mirrored (directions are as people see themselves).
+ * One short hint, or null when it looks good. The preview shows the middle of the camera picture at 35:50.
+ * Front camera: mirrored, and the hints talk to the person in the photo. Back camera: not mirrored, and the hints
+ * talk to whoever holds the camera.
  */
-export async function liveHint(video: HTMLVideoElement, t: number): Promise<string | null> {
+export async function liveHint(video: HTMLVideoElement, t: number, back = false): Promise<string | null> {
   const guide = GUIDE;
   const { video: face } = await load();
   if (!video.videoWidth) return null;
   const r = face.detectForVideo(video, t);
-  if (!r.faceLandmarks.length) return "Look at the camera";
+  if (!r.faceLandmarks.length) return back ? "Point the camera at their face" : "Look at the camera";
   if (r.faceLandmarks.length > 1) return "Only one person, please";
   const w = video.videoWidth, h = video.videoHeight;
   const fh = px(r, L.forehead, w, h), chin = px(r, L.chin, w, h);
   const crown = fh.y - 0.45 * (chin.y - fh.y); // a rough guess at the top of the head
   const faceFrac = (chin.y - crown) / h;
   const want = guide.bottom - guide.top;
-  if (faceFrac < want * 0.85) return "Come a little closer";
-  if (faceFrac > want * 1.15) return "Move back a little";
+  if (faceFrac < want * 0.85) return back ? "Move the camera closer" : "Come a little closer";
+  if (faceFrac > want * 1.15) return back ? "Move the camera back a little" : "Move back a little";
   const vw = Math.min(w, (h * PHOTO_MM.w) / PHOTO_MM.h), x0 = (w - vw) / 2; // the part of the picture on screen
-  const cx = 1 - (((fh.x + chin.x) / 2) - x0) / vw; // mirrored, as on screen
-  if (cx < guide.cx - 0.06) return "Move a little →";
-  if (cx > guide.cx + 0.06) return "← Move a little";
+  const raw = (((fh.x + chin.x) / 2) - x0) / vw;
+  const cx = back ? raw : 1 - raw; // where the face is on screen (the front camera's preview is mirrored)
+  if (back) {
+    if (cx < guide.cx - 0.06) return "← Turn the camera a little left";
+    if (cx > guide.cx + 0.06) return "Turn the camera a little right →";
+  } else {
+    if (cx < guide.cx - 0.06) return "Move a little →";
+    if (cx > guide.cx + 0.06) return "← Move a little";
+  }
   const top = crown / h;
-  if (top < guide.top - 0.06) return "Lower your head a little (or raise the camera)";
-  if (top > guide.top + 0.06) return "Raise your head a little (or lower the camera)";
+  if (top < guide.top - 0.06) return back ? "Tilt the camera up a little" : "Lower your head a little (or raise the camera)";
+  if (top > guide.top + 0.06) return back ? "Tilt the camera down a little" : "Raise your head a little (or lower the camera)";
   const er = px(r, L.eyeR, w, h), el = px(r, L.eyeL, w, h);
   if (Math.abs(Math.atan2(el.y - er.y, el.x - er.x) * 180 / Math.PI) > 4) return "Keep your head straight";
   return null;
